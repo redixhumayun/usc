@@ -130,7 +130,7 @@
   - **DQL**: `SELECT`
 - **Core querying**:
   - `SELECT ... FROM ...`
-  - `WHERE` for conditional filtering
+  - `WHERE` for row-level conditional filtering (before grouping)
   - `ORDER BY` for sorting
   - `DISTINCT` for duplicate removal
 - **Predicates/operators**:
@@ -155,16 +155,18 @@
 
 - **JOIN condition styles**:
   - explicit `JOIN ... ON ...`
-  - alternative condition styles (equivalent intent)
 - **Subqueries**:
   - in `SELECT`, `WHERE`, `FROM`
+  - `SELECT` subquery: shapes output columns (incl. computed/aggregate values).
+  - `FROM` subquery: creates a derived/virtual table for outer query.
+  - `WHERE` subquery: filters rows (`IN`/`EXISTS`/`ANY`/`ALL`).
   - single-row, multi-row, correlated
   - **Correlated subquery**: inner query references outer query column(s).
   - **Effect**: re-evaluated once per outer-row candidate.
 - **Subquery operators**:
-  - `IN`: value appears in subquery result.
-  - `NOT IN`: value does not appear in subquery result.
-  - `ANY`/`ALL` (inequality comparisons). Roughly, ALL == AND, ANY == OR.
+  - `IN`/`NOT IN`: checks whether value appears in subquery result.
+  - `ANY`/`ALL` (inequality comparisons): ALL == AND, ANY == OR; `ALL` uses comparison ops other than `=`.
+  - `= ANY(v1,v2,...)` == `IN(v1,v2,...)` == `(x=v1 OR x=v2 OR ...)`.
   - `EXISTS`/`NOT EXISTS`
 - **Set operations in SQL**:
   - `UNION`: distinct rows from both queries.
@@ -172,7 +174,6 @@
   - `INTERSECT`: rows common to both queries.
   - `EXCEPT`/`MINUS`: rows in first query not in second (dialect-dependent).
 - **VIEW**: stored query result definition (virtual table abstraction).
-- **Built-in SQL functions**: scalar/date/string/math/conversion utilities.
 - **Sequence**: object that generates incremental numeric values (often for IDs).
   - `NEXTVAL` ~ `C++` (post-increment).
   - `CURRVAL` ~ `C` (no increment).
@@ -189,8 +190,6 @@
   - **Consistency**: constraints preserved
   - **Isolation**: concurrent transactions behave safely
   - **Durability**: committed changes persist after failures
-- **`COMMIT`**: make transaction permanent.
-- **`ROLLBACK`**: undo uncommitted changes.
 - **Concurrency issue examples**:
   - **Lost update**
   - **Dirty read** (read uncommitted data)
