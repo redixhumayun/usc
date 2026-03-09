@@ -81,13 +81,13 @@ ComplexNumber::ComplexNumber(double i, double j) {
   this->imaginary = j;
 }
 
-ComplexNumber ComplexNumber::add(ComplexNumber c2) {
+ComplexNumber ComplexNumber::add(ComplexNumber &c2) const {
   double real = this->real + c2.real;
   double imaginary = this->imaginary + c2.imaginary;
   return ComplexNumber(real, imaginary);
 }
 
-ComplexNumber ComplexNumber::squared() {
+ComplexNumber ComplexNumber::squared() const {
   double new_real = pow(this->real, 2) - pow(this->imaginary, 2);
   double new_imag = 2 * this->real * this->imaginary;
   return ComplexNumber(new_real, new_imag);
@@ -98,11 +98,11 @@ ComplexNumber ComplexNumber::operator+(const ComplexNumber &other) const {
                        this->imaginary + other.imaginary);
 }
 
-double ComplexNumber::abs() {
+double ComplexNumber::abs() const {
   return sqrt(pow(this->real, 2) + pow(this->imaginary, 2));
 }
 
-void ComplexNumber::prt() {
+void ComplexNumber::prt() const {
   cout << this->real << "," << this->imaginary << endl;
 }
 

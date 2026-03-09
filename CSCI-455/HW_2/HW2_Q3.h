@@ -36,9 +36,9 @@ protected:
 
 public:
   ComplexNumber(double i, double j);
-  ComplexNumber add(ComplexNumber c2);
-  ComplexNumber squared();
+  ComplexNumber add(ComplexNumber &c2) const;
+  ComplexNumber squared() const;
   ComplexNumber operator+(const ComplexNumber &other) const;
-  double abs();
-  void prt();
+  double abs() const;
+  void prt() const;
 };
