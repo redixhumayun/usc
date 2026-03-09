@@ -1,9 +1,11 @@
 # Build outputs
 hw2_q1
 hw2_q1_asan
+hw2_q2
 *.out
 *.dSYM/
 *.plist
+*.pgm
 
 # Local editor config
 .clangd
