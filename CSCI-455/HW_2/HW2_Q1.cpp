@@ -21,6 +21,7 @@ public:
   }
 
   array2D(const array2D &other) = delete;
+  array2D &operator=(const array2D &other) = delete;
 
   void getSize(int &xResolution, int &yResolution) {
     xResolution = this->xRes;
