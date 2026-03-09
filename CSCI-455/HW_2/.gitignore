@@ -5,8 +5,7 @@ hw2_q1_asan
 *.dSYM/
 *.plist
 
-# VS Code and local editor config
-.vscode/
+# Local editor config
 .clangd
 
 # macOS metadata
