@@ -1,5 +1,5 @@
-#include "iostream"
 #include <cassert>
+#include <iostream>
 
 using namespace std;
 
@@ -11,6 +11,7 @@ protected:
 
 public:
   array2D(int xResolution, int yResolution) {
+    assert(xResolution > 0 && yResolution > 0);
     this->xRes = xResolution;
     this->yRes = yResolution;
     this->xtable = new float *[yResolution];
