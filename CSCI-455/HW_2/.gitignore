@@ -1,0 +1,13 @@
+# Build outputs
+hw2_q1
+hw2_q1_asan
+*.out
+*.dSYM/
+*.plist
+
+# VS Code and local editor config
+.vscode/
+.clangd
+
+# macOS metadata
+.DS_Store
