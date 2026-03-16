@@ -1,5 +1,6 @@
 #include <cassert>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -107,30 +108,54 @@ void ComplexNumber::prt() const {
 }
 
 int main() {
-  PGMImage image = PGMImage(640, 480, "fractal.pgm");
-  double cxmin = -2, cxmax = 1, cymin = -1, cymax = 1;
-  int xRes, yRes;
-  image.getResolution(xRes, yRes);
-  for (int i = 0; i < yRes; i++) {
-    for (int j = 0; j < xRes; j++) {
-      double real = cxmin + (j * 1.0) / (xRes - 1) * (cxmax - cxmin);
-      double imaginary = cymin + (i * 1.0) / (yRes - 1) * (cymax - cymin);
-      ComplexNumber c = ComplexNumber(real, imaginary);
-      ComplexNumber z = ComplexNumber(0, 0);
-      int maxIter = 255;
-      int iter = 0;
+  const int numFrames = 24;
+  const int xRes = 640;
+  const int yRes = 480;
+  const double centerX = -0.75;
+  const double centerY = 0.0;
+  const double startWidth = 3.0;
+  const double endWidth = 0.05;
+  const double aspectRatio = static_cast<double>(yRes) / xRes;
 
-      while (iter < maxIter && z.abs() < 2) {
-        z = z.squared() + c;
-        iter++;
-      }
+  for (int frame = 0; frame < numFrames; frame++) {
+    double t = 0.0;
+    if (numFrames > 1) {
+      t = static_cast<double>(frame) / (numFrames - 1);
+    }
 
-      if (z.abs() >= 2) {
-        image.setPixel(j, i, iter);
-      } else {
-        image.setPixel(j, i, 0);
+    double width = startWidth + t * (endWidth - startWidth);
+    double height = width * aspectRatio;
+    double cxmin = centerX - width / 2.0;
+    double cxmax = centerX + width / 2.0;
+    double cymin = centerY - height / 2.0;
+    double cymax = centerY + height / 2.0;
+
+    char filename[32];
+    snprintf(filename, sizeof(filename), "frame_%02d.pgm", frame);
+    PGMImage image = PGMImage(xRes, yRes, filename);
+
+    for (int i = 0; i < yRes; i++) {
+      for (int j = 0; j < xRes; j++) {
+        double real = cxmin + (j * 1.0) / (xRes - 1) * (cxmax - cxmin);
+        double imaginary = cymin + (i * 1.0) / (yRes - 1) * (cymax - cymin);
+        ComplexNumber c = ComplexNumber(real, imaginary);
+        ComplexNumber z = ComplexNumber(0, 0);
+        int maxIter = 255;
+        int iter = 0;
+
+        while (iter < maxIter && z.abs() < 2) {
+          z = z.squared() + c;
+          iter++;
+        }
+
+        if (z.abs() >= 2) {
+          image.setPixel(j, i, iter);
+        } else {
+          image.setPixel(j, i, 0);
+        }
       }
     }
+
+    image.writeFile();
   }
-  image.writeFile();
 }
