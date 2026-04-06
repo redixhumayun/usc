@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+  <name>HW3 Locations</name>
+
+  <!-- Home -->
+  <Placemark>
+    <name>Home</name>
+    <Point>
+      <coordinates>-118.28839914675767,34.032595987200025,0</coordinates>
+    </Point>
+  </Placemark>
+
+  <!-- Libraries -->
+  <Folder>
+    <name>libraries</name>
+    <Placemark>
+      <name>Doheny Library</name>
+      <Point>
+        <coordinates>-118.2841244181112,34.02031504511869,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Leavey Library</name>
+      <Point>
+        <coordinates>-118.28308192013787,34.02165630986252,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Hoose Library</name>
+      <Point>
+        <coordinates>-118.28683560725142,34.01857310909229,0</coordinates>
+      </Point>
+    </Placemark>
+  </Folder>
+
+  <!-- Eateries -->
+  <Folder>
+    <name>eateries</name>
+    <Placemark>
+      <name>RTCC</name>
+      <Point>
+        <coordinates>-118.2859667998234,34.020501048546414,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Tutor Hall Cafe</name>
+      <Point>
+        <coordinates>-118.28998873799878,34.020459027441525,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Fertitta Hall</name>
+      <Point>
+        <coordinates>-118.28243596045941,34.01896885110459,0</coordinates>
+      </Point>
+    </Placemark>
+  </Folder>
+
+  <!-- Waterworks -->
+  <Folder>
+    <name>waterworks</name>
+    <Placemark>
+      <name>Shumway Fountain</name>
+      <Point>
+        <coordinates>-118.28520924297867,34.02017361862301,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Youth Triumphant</name>
+      <Point>
+        <coordinates>-118.28480229977484,34.02046455450506,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Generations Fount</name>
+      <Point>
+        <coordinates>-118.28318772265811,34.02266648591642,0</coordinates>
+      </Point>
+    </Placemark>
+  </Folder>
+
+  <!-- Department Buildings -->
+  <Folder>
+    <name>department buildings</name>
+    <Placemark>
+      <name>OHE</name>
+      <Point>
+        <coordinates>-118.28930482060505,34.020480297131215,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Salvatore Hall</name>
+      <Point>
+        <coordinates>-118.28806623880045,34.0214672739471,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Seeley G. Mudd</name>
+      <Point>
+        <coordinates>-118.28927989833538,34.02113346972267,0</coordinates>
+      </Point>
+    </Placemark>
+  </Folder>
+
+
+  <!-- Convex Hull -->
+  <Placemark>
+    <name>Convex Hull</name>
+    <Style>
+      <LineStyle><color>ff0000ff</color><width>2</width></LineStyle>
+      <PolyStyle><color>330000ff</color></PolyStyle>
+    </Style>
+    <Polygon>
+      <outerBoundaryIs>
+        <LinearRing>
+          <coordinates>
+            -118.28683560725142,34.01857310909229,0
+            -118.28998873799878,34.020459027441525,0
+            -118.28839914675767,34.032595987200025,0
+            -118.28318772265811,34.02266648591642,0
+            -118.28243596045941,34.01896885110459,0
+            -118.28683560725142,34.01857310909229,0
+          </coordinates>
+        </LinearRing>
+      </outerBoundaryIs>
+    </Polygon>
+  </Placemark>
+
+  <!-- Nearest Neighbor Lines from Home -->
+  <Folder>
+    <name>nearest neighbors</name>
+    <Placemark>
+      <name>Home-Generations Fount</name>
+      <Style><LineStyle><color>ff00ff00</color><width>2</width></LineStyle></Style>
+      <LineString>
+        <coordinates>
+          -118.28839914675767,34.032595987200025,0
+          -118.28318772265811,34.02266648591642,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>Home-Salvatore Hall</name>
+      <Style><LineStyle><color>ff00ff00</color><width>2</width></LineStyle></Style>
+      <LineString>
+        <coordinates>
+          -118.28839914675767,34.032595987200025,0
+          -118.28806623880045,34.0214672739471,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>Home-Seeley G. Mudd</name>
+      <Style><LineStyle><color>ff00ff00</color><width>2</width></LineStyle></Style>
+      <LineString>
+        <coordinates>
+          -118.28839914675767,34.032595987200025,0
+          -118.28927989833538,34.02113346972267,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>Home-OHE</name>
+      <Style><LineStyle><color>ff00ff00</color><width>2</width></LineStyle></Style>
+      <LineString>
+        <coordinates>
+          -118.28839914675767,34.032595987200025,0
+          -118.28930482060505,34.020480297131215,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+  </Folder>
+
+</Document>
+</kml>
