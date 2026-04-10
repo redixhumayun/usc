@@ -82,3 +82,27 @@ Vision paper for desk-sized 3D testbed. Aims to shrink room-sized drone labs to 
 - `FAILURE_TIMEOUT` — FLS can be marked failed, re-deployed
 - `thaw_ids` — duplicate `THAW_SWARM` messages ignored
 - Message deduplication via `latest_message_id[msg.fid]`
+
+
+- metadata about each experiemnt
+- collect frame data from each drone along with other telemetry
+- generate embeddings and store.
+- query with LLM
+- needs to run as a Python client. Will run on orchestrator.
+- Python as a client library.
+- orchestrator is a standalone program which is run on laptops of students
+- client needs to run on daemon
+- client needs to handle network loss on laptop
+- directory structure of current date and time for experiment name
+- google drive for storage since its free.
+- each experiment is around 50MB including frames from one camera and telemetry from all drones
+- generate embeddings and store in directory structure on google drive as json files
+- visualize the data. calendar to show experiements run
+- experiemtns are of two types - interaction and illumination
+- experimental metadata, click to drill down and view all the data of each experiment.
+- all data is stored temporarily on orchestrator. CLI tool to grab two locations and get them out to server.
+- run server wherever i want. 
+
+use cases for data
+- designing new drones
+- fls' allow you to touch drones. user safety is important. figure out how to make system more safe.
