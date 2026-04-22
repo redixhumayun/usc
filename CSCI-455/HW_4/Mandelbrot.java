@@ -1,8 +1,17 @@
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.GridLayout;
+import java.awt.image.BufferedImage;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 
 class Mandelbrot {
 	int xtable[][];
@@ -78,5 +87,42 @@ class Mandelbrot {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+	}
+
+	public static void main(String[] args) {
+		int xRes = 640;
+		int yRes = 480;
+		double cxMin = -2;
+		double cxMax = 1;
+		double cyMin = -1;
+		double cyMax = 1;
+
+		Mandelbrot mandelbrot = new Mandelbrot(xRes, yRes, cxMin, cxMax, cyMin, cyMax);
+
+		JFrame jframe = new JFrame();
+		jframe.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+		GridLayout gl = new GridLayout(1, 1);
+		gl.setVgap(0);
+		gl.setHgap(0);
+
+		jframe.setLayout(gl);
+
+		BufferedImage image = new BufferedImage(xRes, yRes, BufferedImage.TYPE_INT_RGB);
+		Graphics graphics = image.createGraphics();
+
+		JPanel panel = new JPanel();
+		JLabel label = new JLabel(new ImageIcon(image));
+		panel.setPreferredSize(new Dimension(xRes, yRes));
+		label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
+		panel.add(label);
+		jframe.add(panel);
+
+		mandelbrot.displayFractal(graphics);
+		mandelbrot.saveFractal("mandelbrot.ppm");
+
+		jframe.setVisible(true);
+		jframe.pack();
+		jframe.setResizable(false);
 	}
 }
