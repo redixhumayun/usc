@@ -33,10 +33,10 @@ class Mandelbrot {
 		this.cyMax = cyMax;
 		this.colors = new ColorList();
 
-		for (int px = 0; px < xRes; px++) {
-			for (int py = 0; py < yRes; py++) {
-				double real = cxMin + (double) py / (xRes - 1) * (cxMax - cxMin);
-				double imaginary = cyMin + (double) px / (yRes - 1) * (cyMax - cyMin);
+		for (int py = 0; py < yRes; py++) {
+			for (int px = 0; px < xRes; px++) {
+				double real = cxMin + (double) px / (xRes - 1) * (cxMax - cxMin);
+				double imaginary = cyMin + (double) py / (yRes - 1) * (cyMax - cyMin);
 				ComplexNumber c = new ComplexNumber(real, imaginary);
 				ComplexNumber z = new ComplexNumber(0, 0);
 
