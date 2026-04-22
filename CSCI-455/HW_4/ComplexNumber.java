@@ -12,12 +12,12 @@ class ComplexNumber {
 	}
 
 	ComplexNumber squared() {
-		double new_real = Math.pow(this.real, 2) - Math.pow(this.imaginary, 2);
-		double new_imag = 2 * this.real * this.imaginary;
-		return new ComplexNumber(new_real, new_imag);
+		double newReal = this.real * this.real - this.imaginary * this.imaginary;
+		double newImag = 2 * this.real * this.imaginary;
+		return new ComplexNumber(newReal, newImag);
 	}
 
 	double abs() {
-		return Math.sqrt(Math.pow(this.real, 2) + Math.pow(this.imaginary, 2));
+		return Math.sqrt(this.real * this.real + this.imaginary * this.imaginary);
 	}
 }

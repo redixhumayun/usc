@@ -14,14 +14,14 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 class Mandelbrot {
-	int xtable[][];
-	int xRes;
-	int yRes;
-	double cxMin;
-	double cyMin;
-	double cxMax;
-	double cyMax;
-	ColorList colors;
+	private int[][] xtable;
+	private int xRes;
+	private int yRes;
+	private double cxMin;
+	private double cyMin;
+	private double cxMax;
+	private double cyMax;
+	private ColorList colors;
 
 	Mandelbrot(int xRes, int yRes, double cxMin, double cxMax, double cyMin, double cyMax) {
 		this.xtable = new int[xRes][yRes];
