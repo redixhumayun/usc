@@ -240,3 +240,41 @@
   - **Giraph**: open-source Pregel-like system; graph only
   - **Hama**: general-purpose BSP platform on Hadoop
   - **Vertex-centric** idea: "think like a vertex"
+
+## Data Mining (DM)
+
+- **DM**: extracting useful information/patterns/models from large datasets by discovering relationships in data.
+- **Trend**: pattern that occurs or changes over time.
+- **DM cycle**: data -> discovery/model -> deployment/action -> new data.
+- **DM vs ML**:
+  - **DM**: find useful patterns/relationships in existing data
+  - **ML**: train on existing data, then use learned model on new data
+- **4 DM categories**:
+  - **Classification**: assign data to pre-existing **labeled** classes
+  - **Clustering**: group data into **unlabeled** similarity-based clusters
+  - **Association**: find co-occurrence/relationship rules in data
+  - **Regression**: model relationship between variables, often to predict numeric outcomes
+  - Question framing: classification = "which label?"; clustering = "which natural group?"; association = "what occurs together?"; regression = "what numeric value?"
+- **Classification algorithms**:
+  - **Decision tree / CART**: recursively split feature space with if/else tests; leaves give class or numeric prediction. Example: loan approval.
+  - **SVM**: binary classifier that finds a separating hyperplane with maximum margin. Example: spam vs non-spam.
+  - **kNN**: classify new point by majority vote of its `k` nearest neighbors. Example: classify a new customer from similar customers.
+  - **Naive Bayes**: probabilistic classifier assuming feature independence; choose class with highest posterior/MAP. Example: email spam filtering.
+  - **Logistic regression**: transforms linear score through sigmoid/logistic function to predict class probability `0..1`. Example: customer churn yes/no.
+- **Clustering algorithms**:
+  - **k-means**: choose `k` centroids, assign points to nearest centroid, recompute, repeat to convergence. Example: customer segmentation.
+  - **Hierarchical clustering**: merges/splits clusters into a hierarchy; output is a **dendrogram**. Example: gene/document grouping.
+  - **EM**: alternates **E-step** (estimate hidden variables) and **M-step** (update parameters) until convergence. Example: soft clustering with uncertain membership.
+- **Association algorithms**:
+  - **Apriori**: finds frequent itemsets/association rules. Example: market basket analysis / "bought together".
+  - **Support**: frequency of an itemset
+  - **Confidence**: conditional probability / support ratio for a rule
+- **Regression algorithms**:
+  - **Linear regression**: fit best straight line relating feature(s) to outcome. Example: predict salary from experience.
+  - **Non-linear regression**: fit curved/polynomial relationship. Example: age vs TV viewing.
+  - **Non-parametric modeling**: no fixed parametric form; more flexible but can overfit. Example: complex environmental/spatial trend surface.
+- **Ensemble learning**:
+  - combine multiple learners to improve prediction
+  - **Bagging**: train variants on resampled data, combine outputs. Example: stabilize noisy predictors.
+  - **Boosting**: iteratively reweight learners/features to reduce error. Example: improve weak classifiers.
+  - **Random Forest**: ensemble of many decision trees using voting/averaging. Example: credit-risk prediction.
