@@ -27,3 +27,180 @@
   - MOLAP is OLAP with multidimensional DBMS/storage in arrays/cubes. Requires cube pre-computations and fast because of this.
 - **Drill-down**: move to more detail.
 - **Roll-up**: move to more aggregate levels.
+
+## Performance Tuning
+- **Query optimization**:
+  - **automatic** vs **manual**
+  - **static**: plan chosen at compile time
+  - **dynamic**: plan chosen at runtime using current DB info
+  - **rule-based**: preset rules
+  - **cost-based**: uses stats + estimated CPU/RAM/I/O cost
+- **Query processing phases**:
+  - **Parsing**: syntax/rights check, optimizer picks or reuses access plan
+  - **Execution**: carry out plan / I/O ops, locks, retrieve blocks to cache
+  - **Fetching**: return result rows to client
+- **Indexes**:
+  - prefer columns with high **selectivity** / high **sparsity** (many distinct values)
+- **Index types**:
+  - **Hash**: fast exact-match lookup; collisions possible
+  - **B-tree**: general-purpose ordered index
+  - **Bitmap**: best for few possible values / low-cardinality columns
+- **Efficient conditionals**:
+  - use simple columns/literals
+  - put equality conditions first
+  - for `AND`: most likely false first
+  - for `OR`: most likely true first
+  - avoid `NOT` if possible
+- **Server/storage tuning**:
+  - tune data cache, SQL cache, sort cache, optimizer mode
+  - use `RAID`
+  - minimize disk contention
+  - isolate high-usage tables / indexes on separate storage
+
+## MapReduce / Big Data
+
+- **Why MR**: sequential single-machine processing does not scale for big/distributed data.
+- **MapReduce**: programming model for parallel processing of large datasets using `(key, value)` pairs.
+- **Pipeline**:
+  - input split across cluster nodes/partitions
+  - **Map**: emit intermediate `(key, value)` pairs
+  - **Shuffle/Sort**: group all values by key
+  - **Reduce**: combine each key's value list into final output
+  - **Combiner**: optional local pre-reduction before shuffle
+- **Programmer writes**: mapper + reducer; framework handles distribution.
+- **Distributed storage**:
+  - **GFS**: Google File System for distributed MR storage
+  - **HDFS**: Hadoop Distributed File System
+  - HDFS basics: one **NameNode** master, many **DataNodes**
+- **Hadoop**: open-source implementation of MapReduce ideas.
+- **YARN**: "MapReduce v2"; supports non-MR apps too, improves scalability/utilization, enables near-real-time workloads better than MRv1.
+- **MRv1**: mainly batch-oriented static distributed processing.
+- **Higher-level front ends**:
+  - **Hive**: SQL-like `HQL`; compiles queries to MR jobs
+  - **Pig**: `Pig Latin` dataflow language; compiles scripts to MR jobs
+  - Pig scripts describe a **DAG**
+  - **Musketeer**: decouples front-end workflows from back-end engines
+- **Spark**:
+  - in-memory distributed processing engine
+  - better than classic MR for iterative, interactive, and streaming-style workloads
+  - **RDD**: resilient distributed dataset; cached in memory, recomputed on failure
+  - modules: `Spark Streaming`, `Spark SQL`, `MLlib`, `GraphX`
+- **Other systems**:
+  - **Flink**: more general than MR; richer transforms / arbitrary dataflows
+  - **Storm**: real-time stream processing
+  - **Kafka**: distributed pub-sub messaging
+  - **Samza**: unified batch + stream processing
+- **Batch vs stream**:
+  - `Hadoop + YARN` = batch
+  - `Spark`, `Flink`, `Samza` = batch + stream
+  - `Storm` = stream
+  - `Kafka` = messaging
+- **BSP(bulk synchronous parallel)**: alternative to MR for iterative computation.
+- **BSP superstep**:
+  - local computation
+  - communication
+  - barrier synchronization
+- **Graph processing**:
+  - **Pregel**: Google BSP-style graph processing
+  - **Giraph**: open-source Pregel-like system; graph only
+  - **Hama**: general-purpose BSP platform on Hadoop
+  - **Vertex-centric** idea: "think like a vertex"
+
+## Spatial Databases
+
+- **Spatial DB**: DB optimized to store/query spatial data represented as geometry.
+- **Geospatial data**: spatial data tied to Earth geography.
+- **Spatial primitives/types**:
+  - point / vertex / node
+  - polyline / arc / linestring
+  - polygon / region
+  - raster / pixel
+- **Geographic data traits**:
+  - location
+  - size/extent
+  - scale-dependent
+  - often temporally dependent
+  - spatially autocorrelated
+- **Space models**:
+  - **Entity view**: discrete objects in space
+  - **Field view**: continuous surfaces
+- **Spatial DBMS** = regular DBMS + spatial subsystem:
+  - spatial data types
+  - spatial operators/functions
+  - spatial indexes
+- **GIS**: application architecture built on top of an SDBMS, usually for Earth/geographic analysis.
+- **Spatial relationships/predicates**:
+  - `intersects`, `crosses`, `within`, `touches`
+  - `contains`, `disjoint`, `equals`, `overlaps`
+- **Relationship categories**:
+  - topology-based
+  - metric-based
+  - direction-based
+  - network-based
+- **Spatial querying**:
+  - **measurements**: distance, area, length
+  - **functions**: nearest neighbor, buffer, convex hull, centroid, union, difference, intersect
+  - **predicates**: proximity / containment / overlap tests
+- **MBR**: minimum bounding rectangle; used as fast approximate filter before exact testing.
+- **Query processing**:
+  - **Filter**: use index/MBR to narrow candidates
+  - **Refine**: exact geometry check
+- **Spatial indexes**:
+  - **R-tree**: most common; indexes spatial objects via hierarchy of `MBRs`
+  - **k-d tree**: recursively partitions space by alternating dimensions/axes
+  - **Quadtree**: recursively subdivides 2D space into 4 regions; adaptive subdivision only where needed
+  - **Octree**: 3D version of quadtree
+  - B-tree + `z-curve`/space-filling curve is possible, but less common in practice
+
+## NoSQL
+
+- **Why NoSQL**: RDBMSs struggle with big data `volume`, `variety`, `velocity`, many users, rapid change, and horizontal scaling.
+- **NoSQL goals**: flexible schema, high throughput, scale-out, commodity hardware, high availability.
+- **Schema-less** is really **implicit schema** / **schema-on-read**: app code gives data meaning.
+- Good for **semi-structured/unstructured** data.
+- **ACID vs BASE**:
+  - **ACID**: strong consistency / classic RDBMS emphasis
+  - **BASE**: **Basically Available**, **Soft state**, **Eventual consistency**
+- **Common document formats**: `JSON`, `XML`
+- **Four classic NoSQL types**:
+  - **Key-value**
+  - **Column-family**
+  - **Document**
+  - **Graph**
+- **Polyglot persistence**: one app uses different DB types for different parts of the system.
+- **Key-value store**:
+  - DB behaves like dictionary/hash
+  - **key** similar to PK; **value** is aggregate blob/object
+  - query by key; usually return/update whole value
+  - examples: `Redis`, `Dynamo/DynamoDB`, `Memcached`
+- **Column-family store**:
+  - stores data by columns/column families instead of fixed rows
+  - good for aggregate queries and sparse/jagged data
+  - **row key**: unique row identifier
+  - **column**: `name:value` pair for a row key
+  - **column family**: group of related columns
+  - **supercolumn**: named grouping of columns
+  - **supercolumn family**: collection/namespace of supercolumns
+  - examples: `BigTable`, `Cassandra`, `HBase`
+- **Document store**:
+  - basic unit = document; collection ~ table
+  - document can contain fields, arrays, nested documents
+  - more sophisticated than key-value
+  - examples: `MongoDB`, `CouchDB`, `Couchbase`, `OrientDB`
+- **Graph store**:
+  - stores **nodes/vertices**, **edges/relationships**, and **properties**
+  - optimized for linked data and relationship traversal
+  - often more natural than joins for social/recommendation/network data
+  - examples: `Neo4j`, `HyperGraphDB`, `Giraph`
+  - **Cypher**: graph query language used by Neo4j
+- **Triple store / RDF**:
+  - restricted graph DB storing `(subject, predicate, object)` triples
+  - supports semantic queries and inference
+  - **SPARQL**: most popular RDF query language
+- **Vector DB**:
+  - stores vectors/embeddings (1-D arrays of floats)
+  - query is also a vector; retrieve most similar vectors
+  - similarity often by **cosine** or **distance**
+  - used in **RAG**
+  - **Knowledge graph**: graph DB where nodes are entities and edges are relationships; effectively a collection of related semantic triples
+  - vector DB + knowledge graph can be combined in **hybrid RAG**
