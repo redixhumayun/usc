@@ -278,3 +278,74 @@
   - **Bagging**: train variants on resampled data, combine outputs. Example: stabilize noisy predictors.
   - **Boosting**: iteratively reweight learners/features to reduce error. Example: improve weak classifiers.
   - **Random Forest**: ensemble of many decision trees using voting/averaging. Example: credit-risk prediction.
+
+## Machine Learning (ML)
+
+- **ML**: data-driven AI; learns patterns from data to optimize performance / minimize loss.
+- **AI styles**:
+  - **symbolic**: inference-based
+  - **reinforcement**: goals/rewards-based
+  - **neuro**: connection-based
+- **ML pipeline**: gather/clean data -> label if needed -> train -> deploy -> predict on new data
+- **Main ML types**:
+  - **Supervised**: train with labeled data to predict labels for new data
+  - **Unsupervised**: find hidden structure in unlabeled data
+  - **Semi-supervised**: small labeled set + large unlabeled set
+  - **Reinforcement learning (RL)**: learn actions/policy by trial and error to maximize reward
+- **RL basics**:
+  - **agent**: learner/decision maker
+  - **environment**: what agent interacts with
+  - **actions**: what agent can do
+  - goal: learn best **policy**
+  - models: `MDP`, `POMDP`
+  - examples: robotics, navigation
+- **Neural network (NN)**:
+  - interconnected set of **weighted, nonlinear functions**
+  - neuron computes **weighted sum + bias**, then applies **activation function**
+  - single neuron ~ multilinear regression + nonlinearity
+- **Activation functions**:
+  - **identity**: linear pass-through
+  - **binary threshold**: fires past threshold
+  - **rectifier / ReLU-like**: ramp after threshold
+  - **sigmoid**: smooth `0..1`
+  - **tanh**: symmetric sigmoid
+  - key idea: **nonlinearity is essential**; without it, network is just a big linear equation
+- **Training / backprop**:
+  - learning = iterative weight adjustment to reduce error/loss
+  - **backpropagation** updates weights from output layer backward
+  - key hyperparameters: **learning rate**, **momentum**
+- **Layers / deep learning**:
+  - networks have input, hidden, output layers
+  - hidden layers learn hierarchical features
+  - **Deep learning** = many hidden layers
+  - why now: **big data + better algorithms + faster compute/cloud/GPUs**
+- **Output layer**:
+  - binary output can be single probability
+  - **Softmax**: multiclass probabilities that sum to `1`
+- **Architectures**:
+  - **RNN**: history-dependent; feeds past output/state forward
+  - **LSTM**: RNN variant for longer dependencies
+  - **CNN**: uses learned kernels/filters sliding over input to detect features
+  - **Transformer**: newer sequence architecture building on earlier work
+- **Convolution**:
+  - slide kernel/filter over input, pointwise multiply, sum
+  - used for blur/sharpen/edge detection in images
+  - CNNs learn such filters automatically
+- **Generative models**:
+  - **GAN**: generator vs discriminator; generates realistic synthetic data
+  - **Encoder-decoder / VAE**: encode into latent space, decode/generate new data from latent points
+- **Common uses**:
+  - classification/recognition
+  - anomaly detection
+  - prediction
+  - numeric estimation
+  - object detection (`YOLO`)
+- **Hardware / deployment**:
+  - **GPUs** major accelerator for deep learning
+  - also `TPU`, `FPGA`, edge devices, browsers
+- **Risks/issues**:
+  - bias
+  - deepfakes
+  - easy foolability
+  - lack of explainability
+  - unchecked power
