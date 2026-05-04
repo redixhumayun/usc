@@ -204,3 +204,39 @@
   - used in **RAG**
   - **Knowledge graph**: graph DB where nodes are entities and edges are relationships; effectively a collection of related semantic triples
   - vector DB + knowledge graph can be combined in **hybrid RAG**
+
+## Database Connectivity
+
+- **Database middleware**: interface between application and DB.
+- **Goal**: connect apps/web systems to DBs without relying only on vendor-specific access.
+- **Connectivity options**:
+  - **Native SQL**: vendor-specific, optimized, less portable, higher maintenance
+  - Microsoft: `ODBC`, `DAO+JET`, `RDO`, `OLE-DB`, `ADO.NET`
+  - Java: `JDBC`
+- **ODBC**:
+  - standard DB connectivity API / CLI-style interface
+  - widely supported
+  - architecture: **ODBC API** -> **Driver Manager** -> **ODBC Driver** -> DBMS
+- **DAO / RDO**:
+  - **DAO**: object-oriented API for MS Access/Jet-style DBs
+  - **RDO**: higher-level OO interface for remote DB servers
+  - `JET` later became `ACE`
+- **OLE-DB / ADO / ADO.NET**:
+  - **OLE-DB**: COM-based low-level DB connectivity using **consumers** and **providers**
+  - **ADO**: higher-level unified interface over OLE-DB/DAO/RDO
+  - **ADO.NET**: .NET data access; **DataSet** = disconnected in-memory DB representation; strong `XML` support
+- **JDBC**:
+  - Java DB connectivity API
+  - connect to DB using URL
+  - workflow: **Connection** -> **Statement** -> execute query -> **ResultSet** -> iterate rows
+- **Middleware styles**:
+  - **server-adjacent**: `CGI`, `JSP`, `ASP`, `SSI`, servlets, sockets, `RMI`, `CORBA`
+  - **standalone**: **Web Application Server (WAS)**
+- **Web application server**:
+  - specialized server that connects web apps to DBs/search/web services
+  - used for dynamic pages, DB querying, transaction/integrity support
+  - features: security, multi-service access, HTML generation, performance/fault tolerance, transaction mgmt
+  - examples: `WebLogic`, `WebSphere`, `IIS`, `Tomcat`, `Jetty`, `WildFly/JBoss`
+- **Modern connectivity**:
+  - **MCC**: Microservices, Containers, Cloud
+  - common API styles: `SOAP`, `REST`, `GraphQL`, `gRPC`, `WebSocket`, `Webhook`
