@@ -236,7 +236,7 @@
   - communication
   - barrier synchronization
 - **Graph processing**:
-  - **Pregel**: Google BSP-style graph processing
+  - **Pregel**: Google BSP-style graph processing; named after the Pregel River from Euler's Seven Bridges of Konigsberg graph theory problem
   - **Giraph**: open-source Pregel-like system; graph only
   - **Hama**: general-purpose BSP platform on Hadoop
   - **Vertex-centric** idea: "think like a vertex"
