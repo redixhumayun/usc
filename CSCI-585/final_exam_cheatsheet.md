@@ -1,33 +1,5 @@
 # Final Exam Cheat Sheet
 
-## Business Intelligence (BI)
-
-- **BI**: integrated tools/processes that capture, collect, integrate, store, and analyze data to support business decision making.
-- **Goal**: allow business to transform data -> information -> knowledge -> wisdom.
-- **Business**: improved decision making, common UI for reporting & analysis, common data version fosters single version of data
-- **ETL**: extract, transform, load. schema-on-write.
-- **Operational/transactional data (OLTP)**: detailed, current, update-heavy, supports daily operations.
-- **Decision-support/analytical data**: historical, aggregated/summarized, query-heavy, supports analysis.
-- **Key contrasts**:
-  - operational = atomic detail, narrow queries, fast updates, highly normalized
-  - analytical = summarized + multi-level aggregation, broad/complex queries, periodic loads, often multidimensional
-- **Granularity**:
-  - **Drill-down**: decompose to lower level / more detail
-  - **Roll-up**: aggregate to higher level / less detail
-- **DW**: centralized repository for decision-support data.
-- **DW characteristics**: integrated, subject-oriented, time-variant, nonvolatile.
-- **Star schema**: warehouse design with one central **fact table** and surrounding denormalized **dimension tables**.
-- **Snowflake schema**: variant of star schema where dimension tables are normalized into hierarchy chains.
-- **Data mart**: small, single-subject subset of a data warehouse for a smaller user group.
-- **Benefit of data marts**: lower cost and shorter implementation time.
-- **Data lake**: stores raw/semi-structured/unstructured data first using ELT (schema-on-read)
-- **Lakehouse**: combines data-lake style storage with warehouse-style analytics.
-- **ROLAP vs MOLAP**
-  - ROLAP is OLAP with relational databases and star schema. Good with small data set and supports ad-hoc requests
-  - MOLAP is OLAP with multidimensional DBMS/storage in arrays/cubes. Requires cube pre-computations and fast because of this.
-- **Drill-down**: move to more detail.
-- **Roll-up**: move to more aggregate levels.
-
 ## Performance Tuning
 - **Query optimization**:
   - **automatic** vs **manual**
@@ -56,55 +28,6 @@
   - use `RAID`
   - minimize disk contention
   - isolate high-usage tables / indexes on separate storage
-
-## MapReduce / Big Data
-
-- **Why MR**: sequential single-machine processing does not scale for big/distributed data.
-- **MapReduce**: programming model for parallel processing of large datasets using `(key, value)` pairs.
-- **Pipeline**:
-  - input split across cluster nodes/partitions
-  - **Map**: emit intermediate `(key, value)` pairs
-  - **Shuffle/Sort**: group all values by key
-  - **Reduce**: combine each key's value list into final output
-  - **Combiner**: optional local pre-reduction before shuffle
-- **Programmer writes**: mapper + reducer; framework handles distribution.
-- **Distributed storage**:
-  - **GFS**: Google File System for distributed MR storage
-  - **HDFS**: Hadoop Distributed File System
-  - HDFS basics: one **NameNode** master, many **DataNodes**
-- **Hadoop**: open-source implementation of MapReduce ideas.
-- **YARN**: "MapReduce v2"; supports non-MR apps too, improves scalability/utilization, enables near-real-time workloads better than MRv1.
-- **MRv1**: mainly batch-oriented static distributed processing.
-- **Higher-level front ends**:
-  - **Hive**: SQL-like `HQL`; compiles queries to MR jobs
-  - **Pig**: `Pig Latin` dataflow language; compiles scripts to MR jobs
-  - Pig scripts describe a **DAG**
-  - **Musketeer**: decouples front-end workflows from back-end engines
-- **Spark**:
-  - in-memory distributed processing engine
-  - better than classic MR for iterative, interactive, and streaming-style workloads
-  - **RDD**: resilient distributed dataset; cached in memory, recomputed on failure
-  - modules: `Spark Streaming`, `Spark SQL`, `MLlib`, `GraphX`
-- **Other systems**:
-  - **Flink**: more general than MR; richer transforms / arbitrary dataflows
-  - **Storm**: real-time stream processing
-  - **Kafka**: distributed pub-sub messaging
-  - **Samza**: unified batch + stream processing
-- **Batch vs stream**:
-  - `Hadoop + YARN` = batch
-  - `Spark`, `Flink`, `Samza` = batch + stream
-  - `Storm` = stream
-  - `Kafka` = messaging
-- **BSP(bulk synchronous parallel)**: alternative to MR for iterative computation.
-- **BSP superstep**:
-  - local computation
-  - communication
-  - barrier synchronization
-- **Graph processing**:
-  - **Pregel**: Google BSP-style graph processing
-  - **Giraph**: open-source Pregel-like system; graph only
-  - **Hama**: general-purpose BSP platform on Hadoop
-  - **Vertex-centric** idea: "think like a vertex"
 
 ## Spatial Databases
 
@@ -151,6 +74,70 @@
   - **Quadtree**: recursively subdivides 2D space into 4 regions; adaptive subdivision only where needed
   - **Octree**: 3D version of quadtree
   - B-tree + `z-curve`/space-filling curve is possible, but less common in practice
+
+## Business Intelligence (BI)
+
+- **BI**: integrated tools/processes that capture, collect, integrate, store, and analyze data to support business decision making.
+- **Goal**: allow business to transform data -> information -> knowledge -> wisdom.
+- **Business**: improved decision making, common UI for reporting & analysis, common data version fosters single version of data
+- **ETL**: extract, transform, load. schema-on-write.
+- **Operational/transactional data (OLTP)**: detailed, current, update-heavy, supports daily operations.
+- **Decision-support/analytical data**: historical, aggregated/summarized, query-heavy, supports analysis.
+- **Key contrasts**:
+  - operational = atomic detail, narrow queries, fast updates, highly normalized
+  - analytical = summarized + multi-level aggregation, broad/complex queries, periodic loads, often multidimensional
+- **Granularity**:
+  - **Drill-down**: decompose to lower level / more detail
+  - **Roll-up**: aggregate to higher level / less detail
+- **DW**: centralized repository for decision-support data.
+- **DW characteristics**: integrated, subject-oriented, time-variant, nonvolatile.
+- **Star schema**: warehouse design with one central **fact table** and surrounding denormalized **dimension tables**.
+- **Snowflake schema**: variant of star schema where dimension tables are normalized into hierarchy chains.
+- **Data mart**: small, single-subject subset of a data warehouse for a smaller user group.
+- **Benefit of data marts**: lower cost and shorter implementation time.
+- **Data lake**: stores raw/semi-structured/unstructured data first using ELT (schema-on-read)
+- **Lakehouse**: combines data-lake style storage with warehouse-style analytics.
+- **ROLAP vs MOLAP**
+  - ROLAP is OLAP with relational databases and star schema. Good with small data set and supports ad-hoc requests
+  - MOLAP is OLAP with multidimensional DBMS/storage in arrays/cubes. Requires cube pre-computations and fast because of this.
+- **Drill-down**: move to more detail.
+- **Roll-up**: move to more aggregate levels.
+
+## Database Connectivity
+
+- **Database middleware**: interface between application and DB.
+- **Goal**: connect apps/web systems to DBs without relying only on vendor-specific access.
+- **Connectivity options**:
+  - **Native SQL**: vendor-specific, optimized, less portable, higher maintenance
+  - Microsoft: `ODBC`, `DAO+JET`, `RDO`, `OLE-DB`, `ADO.NET`
+  - Java: `JDBC`
+- **ODBC**:
+  - standard DB connectivity API / CLI-style interface
+  - widely supported
+  - architecture: **ODBC API** -> **Driver Manager** -> **ODBC Driver** -> DBMS
+- **DAO / RDO**:
+  - **DAO**: object-oriented API for MS Access/Jet-style DBs
+  - **RDO**: higher-level OO interface for remote DB servers
+  - `JET` later became `ACE`
+- **OLE-DB / ADO / ADO.NET**:
+  - **OLE-DB**: COM-based low-level DB connectivity using **consumers** and **providers**
+  - **ADO**: higher-level unified interface over OLE-DB/DAO/RDO
+  - **ADO.NET**: .NET data access; **DataSet** = disconnected in-memory DB representation; strong `XML` support
+- **JDBC**:
+  - Java DB connectivity API
+  - connect to DB using URL
+  - workflow: **Connection** -> **Statement** -> execute query -> **ResultSet** -> iterate rows
+- **Middleware styles**:
+  - **server-adjacent**: `CGI`, `JSP`, `ASP`, `SSI`, servlets, sockets, `RMI`, `CORBA`
+  - **standalone**: **Web Application Server (WAS)**
+- **Web application server**:
+  - specialized server that connects web apps to DBs/search/web services
+  - used for dynamic pages, DB querying, transaction/integrity support
+  - features: security, multi-service access, HTML generation, performance/fault tolerance, transaction mgmt
+  - examples: `WebLogic`, `WebSphere`, `IIS`, `Tomcat`, `Jetty`, `WildFly/JBoss`
+- **Modern connectivity**:
+  - **MCC**: Microservices, Containers, Cloud
+  - common API styles: `SOAP`, `REST`, `GraphQL`, `gRPC`, `WebSocket`, `Webhook`
 
 ## NoSQL
 
@@ -205,38 +192,51 @@
   - **Knowledge graph**: graph DB where nodes are entities and edges are relationships; effectively a collection of related semantic triples
   - vector DB + knowledge graph can be combined in **hybrid RAG**
 
-## Database Connectivity
+## MapReduce / Big Data
 
-- **Database middleware**: interface between application and DB.
-- **Goal**: connect apps/web systems to DBs without relying only on vendor-specific access.
-- **Connectivity options**:
-  - **Native SQL**: vendor-specific, optimized, less portable, higher maintenance
-  - Microsoft: `ODBC`, `DAO+JET`, `RDO`, `OLE-DB`, `ADO.NET`
-  - Java: `JDBC`
-- **ODBC**:
-  - standard DB connectivity API / CLI-style interface
-  - widely supported
-  - architecture: **ODBC API** -> **Driver Manager** -> **ODBC Driver** -> DBMS
-- **DAO / RDO**:
-  - **DAO**: object-oriented API for MS Access/Jet-style DBs
-  - **RDO**: higher-level OO interface for remote DB servers
-  - `JET` later became `ACE`
-- **OLE-DB / ADO / ADO.NET**:
-  - **OLE-DB**: COM-based low-level DB connectivity using **consumers** and **providers**
-  - **ADO**: higher-level unified interface over OLE-DB/DAO/RDO
-  - **ADO.NET**: .NET data access; **DataSet** = disconnected in-memory DB representation; strong `XML` support
-- **JDBC**:
-  - Java DB connectivity API
-  - connect to DB using URL
-  - workflow: **Connection** -> **Statement** -> execute query -> **ResultSet** -> iterate rows
-- **Middleware styles**:
-  - **server-adjacent**: `CGI`, `JSP`, `ASP`, `SSI`, servlets, sockets, `RMI`, `CORBA`
-  - **standalone**: **Web Application Server (WAS)**
-- **Web application server**:
-  - specialized server that connects web apps to DBs/search/web services
-  - used for dynamic pages, DB querying, transaction/integrity support
-  - features: security, multi-service access, HTML generation, performance/fault tolerance, transaction mgmt
-  - examples: `WebLogic`, `WebSphere`, `IIS`, `Tomcat`, `Jetty`, `WildFly/JBoss`
-- **Modern connectivity**:
-  - **MCC**: Microservices, Containers, Cloud
-  - common API styles: `SOAP`, `REST`, `GraphQL`, `gRPC`, `WebSocket`, `Webhook`
+- **Why MR**: sequential single-machine processing does not scale for big/distributed data.
+- **MapReduce**: programming model for parallel processing of large datasets using `(key, value)` pairs.
+- **Pipeline**:
+  - input split across cluster nodes/partitions
+  - **Map**: emit intermediate `(key, value)` pairs
+  - **Shuffle/Sort**: group all values by key
+  - **Reduce**: combine each key's value list into final output
+  - **Combiner**: optional local pre-reduction before shuffle
+- **Programmer writes**: mapper + reducer; framework handles distribution.
+- **Distributed storage**:
+  - **GFS**: Google File System for distributed MR storage
+  - **HDFS**: Hadoop Distributed File System
+  - HDFS basics: one **NameNode** master, many **DataNodes**
+- **Hadoop**: open-source implementation of MapReduce ideas.
+- **YARN**: "MapReduce v2"; supports non-MR apps too, improves scalability/utilization, enables near-real-time workloads better than MRv1.
+- **MRv1**: mainly batch-oriented static distributed processing.
+- **Higher-level front ends**:
+  - **Hive**: SQL-like `HQL`; compiles queries to MR jobs
+  - **Pig**: `Pig Latin` dataflow language; compiles scripts to MR jobs
+  - Pig scripts describe a **DAG**
+  - **Musketeer**: decouples front-end workflows from back-end engines
+- **Spark**:
+  - in-memory distributed processing engine
+  - better than classic MR for iterative, interactive, and streaming-style workloads
+  - **RDD**: resilient distributed dataset; cached in memory, recomputed on failure
+  - modules: `Spark Streaming`, `Spark SQL`, `MLlib`, `GraphX`
+- **Other systems**:
+  - **Flink**: more general than MR; richer transforms / arbitrary dataflows
+  - **Storm**: real-time stream processing
+  - **Kafka**: distributed pub-sub messaging
+  - **Samza**: unified batch + stream processing
+- **Batch vs stream**:
+  - `Hadoop + YARN` = batch
+  - `Spark`, `Flink`, `Samza` = batch + stream
+  - `Storm` = stream
+  - `Kafka` = messaging
+- **BSP(bulk synchronous parallel)**: alternative to MR for iterative computation.
+- **BSP superstep**:
+  - local computation
+  - communication
+  - barrier synchronization
+- **Graph processing**:
+  - **Pregel**: Google BSP-style graph processing
+  - **Giraph**: open-source Pregel-like system; graph only
+  - **Hama**: general-purpose BSP platform on Hadoop
+  - **Vertex-centric** idea: "think like a vertex"
