@@ -350,3 +350,145 @@
   - easy foolability
   - lack of explainability
   - unchecked power
+
+## Visualization
+
+- **Data visualization**: turn data into images/graphics to gain insight, communicate, and support decisions/actions.
+- **Single-variable viz**:
+  - pie chart: relative fractions
+  - histogram/bar chart: frequency/count distribution
+  - bubble plot: relative magnitude
+  - word cloud/wordle: relative keyword/topic strength
+- **Multivariate viz**:
+  - one graphic can encode multiple variables at once
+  - classic example: **Minard's Napoleon march** graphic
+- **Spatial viz**:
+  - plotting data on maps reveals geographic patterns directly
+  - useful for outbreaks, store locations, planning, aggregated regional data
+- **Choropleth map**: map with regions shaded by data value.
+  - **unclassed choropleth**: continuous scale
+  - **classed choropleth**: discrete value ranges/classes
+- **Spatio-temporal viz**:
+  - combine space + time to show movement, trends, and change over time
+  - often shown with animation
+- **Interactivity**:
+  - turn layers/items on or off
+  - drill down / roll up
+  - explore time dimension
+- **Real-time viz**: adds immediacy/current relevance; examples include traffic, earthquakes, stocks.
+- **Network viz**:
+  - shows relationships between entities
+  - visualize both **node attributes** and **edge attributes**
+  - edge encoding can use color, thickness, arrows, dashes, labels
+- **Visualization is art + science**:
+  - involves visual perception, color theory, composition, grouping, contrast, symmetry, semiotics
+- **Good design**:
+  - emphasize the substance/data, not decorative technique
+
+## Data Governance and Security
+
+- **Key surrounding data issues**:
+  - privacy
+  - security
+  - ethics
+  - trust
+  - compliance
+  - governance
+- **Privacy**:
+  - based on **Fair Information Practices (FIP/FEP)**: openness, disclosure, secondary-use limits, correctability, security
+  - concerns collection/use/sharing of personal data
+  - modern digital systems heavily track users
+- **Security**:
+  - prevent **unauthorized access** to data
+  - technical protections: server protection, encryption, passwords, biometrics
+  - includes new attack surfaces like **IoT**
+- **Privacy vs security**:
+  - **security** = preventing unauthorized access
+  - **privacy** = limiting/controlling authorized access and proper use
+  - security is more **technical**; privacy compliance is more **legal/regulatory**
+- **Ethics**:
+  - fairness and bias in AI/ML
+  - face recognition bias
+  - deepfakes / fake media / fake news / disinformation
+  - mitigation: reduce bias, improve model interpretability
+- **Trust**:
+  - trust in organizations using data responsibly
+  - trust increases with **transparency**, **value delivery**, **accountability/consequence acceptance**
+- **Compliance**:
+  - legal/regulatory control over data handling
+  - **GDPR**: EU-wide privacy regulation protecting personal data/privacy of EU citizens
+  - US approach is more patchwork
+- **Governance**:
+  - rules, policies, procedures, guidelines for collection, storage, and use of data
+  - goal: ensure high data quality across the full data lifecycle
+  - governance = authority/control/planning/monitoring/enforcement over data assets
+- **Data curation**:
+  - processes/tools to maintain high-quality data; `GIGO` matters
+  - goals: visibility, accessibility, interoperability, reuse, repurposing, transparency
+  - **governance != curation**: governance sets policies; curation executes/maintains quality data
+- **Data provenance / lineage**:
+  - **provenance**: origin/history of data
+  - **lineage**: data's journey to current use
+  - form of **metadata**
+  - helps establish trust in data
+- **MDM (Master Data Management)**:
+  - maintain a single, accurate, consistent shared reference for critical/master data
+  - avoids duplication, inconsistency, errors, wasted space, extra network traffic
+- **Governance + security + privacy**:
+  - tightly linked "trinity"
+  - failures lead to breaches, fines, lawsuits, customer loss, and major risk
+
+## Generative AI (GenAI)
+
+- **Traditional ML/DM vs GenAI**:
+  - traditional ML/DM learns patterns from existing data to classify/predict outputs
+  - **GenAI** generates **new content/data**
+- **GAN**:
+  - **Generative Adversarial Network**
+  - two NNs in opposition:
+    - **generator** creates fake/generated samples
+    - **discriminator** judges whether samples look real
+  - early major GenAI breakthrough
+- **Encoder / decoder / latent space**:
+  - **encoder** maps input to **latent/encoded space**
+  - **decoder** maps latent representation back to output
+  - generation can come from sampling/interpolating in latent space
+- **Autoencoder / VAE**:
+  - **autoencoder** = encoder + decoder
+  - **VAE**: encoder outputs a **distribution** instead of one point; decoder samples from it
+- **Transformers**:
+  - based on **attention**
+  - key idea: compute relationships/affinities among tokens
+  - important because attention is **parallelizable**
+  - know **self-attention** vs **cross-attention**
+- **Prompting / generation**:
+  - decoder takes a **prompt** and generates output based on learned patterns/context
+- **Context**:
+  - "context is everything"
+  - attention has a **quadratic bottleneck** as context grows
+- **Fine-tuning (FT)**:
+  - adapt a general model to a specialized domain such as medicine or law
+  - **ReFT** mentioned as a newer FT method
+- **RAG**:
+  - augment model with external memory/context such as **KG**, **DBs**, or text
+  - issues: context mismatch, poor chunking
+- **GenAI outputs / modalities**:
+  - text
+  - code
+  - images
+  - video
+  - music
+  - 3D content
+  - can also generate molecules, architecture plans, circuit layouts, etc.
+- **Other generation approaches**:
+  - diffusion models
+  - radiance modeling
+  - point-cloud modeling
+- **New directions**:
+  - **SLMs** (small language models)
+  - **MoE** (mixture of experts)
+  - multimodal LLMs
+  - world models
+  - reasoning models
+  - agents
+  - standards/ecosystem: `DSPy`, `MCP`, `A2A`, `ADK`
