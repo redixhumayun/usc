@@ -246,6 +246,7 @@
 - **DM**: extracting useful information/patterns/models from large datasets by discovering relationships in data.
 - **Trend**: pattern that occurs or changes over time.
 - **DM cycle**: data -> discovery/model -> deployment/action -> new data.
+- **Model drift / concept drift**: model accuracy degrades over time because the data distribution or underlying relationships change.
 - **DM vs ML**:
   - **DM**: find useful patterns/relationships in existing data
   - **ML**: train on existing data, then use learned model on new data
@@ -256,7 +257,7 @@
   - **Regression**: model relationship between variables, often to predict numeric outcomes
   - Question framing: classification = "which label?"; clustering = "which natural group?"; association = "what occurs together?"; regression = "what numeric value?"
 - **Classification algorithms**:
-  - **Decision tree / CART**: recursively split feature space with if/else tests; leaves give class or numeric prediction. Example: loan approval.
+  - **Decision tree / CART**: recursively split feature space with if/else tests; classification tree if target is categorical/class label, regression tree if target is continuous/numeric. Example: loan approval.
   - **SVM**: binary classifier that finds a separating hyperplane with maximum margin. Example: spam vs non-spam.
   - **kNN**: classify new point by majority vote of its `k` nearest neighbors. Example: classify a new customer from similar customers.
   - **Naive Bayes**: probabilistic classifier assuming feature independence; choose class with highest posterior/MAP. Example: email spam filtering.
