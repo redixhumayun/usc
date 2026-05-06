@@ -1,5 +1,3 @@
-# Final Exam Cheat Sheet
-
 ## Performance Tuning
 - **Query optimization**:
   - **automatic** vs **manual**
@@ -17,49 +15,24 @@
   - **Hash**: fast exact-match lookup; collisions possible
   - **B-tree**: general-purpose ordered index
   - **Bitmap**: best for few possible values / low-cardinality columns
-- **Efficient conditionals**:
-  - use simple columns/literals
-  - put equality conditions first
-  - for `AND`: most likely false first
-  - for `OR`: most likely true first
-  - avoid `NOT` if possible
-- **Server/storage tuning**:
-  - tune data cache, SQL cache, sort cache, optimizer mode
-  - use `RAID`
-  - minimize disk contention
-  - isolate high-usage tables / indexes on separate storage
+- **Efficient conditionals**: use simple columns/literals; put equality conditions first; for `AND`: most likely false first; for `OR`: most likely true first; avoid `NOT` if possible,
+- **Server/storage tuning**: tune data cache, SQL cache, sort cache, optimizer mode, use `RAID`, minimize disk contention, isolate high-usage tables / indexes on separate storage,
 
 ## Spatial Databases
 
 - **Spatial DB**: DB optimized to store/query spatial data represented as geometry.
 - **Geospatial data**: spatial data tied to Earth geography.
-- **Spatial primitives/types**:
-  - point / vertex / node
-  - polyline / arc / linestring
-  - polygon / region
-  - raster / pixel
-- **Geographic data traits**:
-  - location
-  - size/extent
-  - scale-dependent
-  - often temporally dependent
-  - spatially autocorrelated
+- **Spatial primitives/types**: point / vertex / node; polyline / arc / linestring; polygon / region; raster / pixel
+- **Geographic data traits**: location, size/extent, scale-dependent, often temporally dependent, spatially autocorrelated,
 - **Space models**:
   - **Entity view**: discrete objects in space
   - **Field view**: continuous surfaces
-- **Spatial DBMS** = regular DBMS + spatial subsystem:
-  - spatial data types
-  - spatial operators/functions
-  - spatial indexes
+- **Spatial DBMS** = regular DBMS + spatial subsystem with data types, operators and indexes
 - **GIS**: application architecture built on top of an SDBMS, usually for Earth/geographic analysis.
 - **Spatial relationships/predicates**:
   - `intersects`, `crosses`, `within`, `touches`
   - `contains`, `disjoint`, `equals`, `overlaps`
-- **Relationship categories**:
-  - topology-based
-  - metric-based
-  - direction-based
-  - network-based
+- **Relationship categories**: topology-based, metric-based, direction-based, network-based,
 - **Spatial querying**:
   - **measurements**: distance, area, length
   - **functions**: nearest neighbor, buffer, convex hull, centroid, union, difference, intersect
@@ -79,7 +52,7 @@
 
 - **BI**: integrated tools/processes that capture, collect, integrate, store, and analyze data to support business decision making.
 - **Goal**: allow business to transform data -> information -> knowledge -> wisdom.
-- **Business**: improved decision making, common UI for reporting & analysis, common data version fosters single version of data
+- **Business**: improved decision making; common UI for reporting & analysis; common data version fosters single version of data
 - **ETL**: extract, transform, load. schema-on-write.
 - **Operational/transactional data (OLTP)**: detailed, current, update-heavy, supports daily operations.
 - **Decision-support/analytical data**: historical, aggregated/summarized, query-heavy, supports analysis.
@@ -90,7 +63,6 @@
   - **Drill-down**: decompose to lower level / more detail
   - **Roll-up**: aggregate to higher level / less detail
 - **DW**: centralized repository for decision-support data.
-- **DW characteristics**: integrated, subject-oriented, time-variant, nonvolatile.
 - **Star schema**: warehouse design with one central **fact table** and surrounding denormalized **dimension tables**.
 - **Snowflake schema**: variant of star schema where dimension tables are normalized into hierarchy chains.
 - **Data mart**: small, single-subject subset of a data warehouse for a smaller user group.
@@ -118,7 +90,6 @@
 - **DAO / RDO**:
   - **DAO**: object-oriented API for MS Access/Jet-style DBs
   - **RDO**: higher-level OO interface for remote DB servers
-  - `JET` later became `ACE`
 - **OLE-DB / ADO / ADO.NET**:
   - **OLE-DB**: COM-based low-level DB connectivity using **consumers** and **providers**
   - **ADO**: higher-level unified interface over OLE-DB/DAO/RDO
@@ -147,13 +118,9 @@
 - Good for **semi-structured/unstructured** data.
 - **ACID vs BASE**:
   - **ACID**: strong consistency / classic RDBMS emphasis
-  - **BASE**: **Basically Available**, **Soft state**, **Eventual consistency**
+  - **BASE**: Basically Available, Soft state, Eventual consistency
 - **Common document formats**: `JSON`, `XML`
-- **Four classic NoSQL types**:
-  - **Key-value**
-  - **Column-family**
-  - **Document**
-  - **Graph**
+- **Four classic NoSQL types**: Key-value, Column-family, Document, Graph
 - **Polyglot persistence**: one app uses different DB types for different parts of the system.
 - **Key-value store**:
   - DB behaves like dictionary/hash
@@ -170,27 +137,18 @@
   - **supercolumn family**: collection/namespace of supercolumns
   - examples: `BigTable`, `Cassandra`, `HBase`
 - **Document store**:
-  - basic unit = document; collection ~ table
-  - document can contain fields, arrays, nested documents
-  - more sophisticated than key-value
+  - basic unit = document; collection ~ table. document can contain fields, arrays, nested documents
   - examples: `MongoDB`, `CouchDB`, `Couchbase`, `OrientDB`
 - **Graph store**:
-  - stores **nodes/vertices**, **edges/relationships**, and **properties**
-  - optimized for linked data and relationship traversal
-  - often more natural than joins for social/recommendation/network data
+  - stores **nodes/vertices**, **edges/relationships**, and **properties**. optimized for linked data and relationship traversal
   - examples: `Neo4j`, `HyperGraphDB`, `Giraph`
-  - **Cypher**: graph query language used by Neo4j
 - **Triple store / RDF**:
-  - restricted graph DB storing `(subject, predicate, object)` triples
-  - supports semantic queries and inference
+  - restricted graph DB storing `(subject, predicate, object)` triples. supports semantic queries and inference
   - **SPARQL**: most popular RDF query language
 - **Vector DB**:
   - stores vectors/embeddings (1-D arrays of floats)
   - query is also a vector; retrieve most similar vectors
-  - similarity often by **cosine** or **distance**
-  - used in **RAG**
   - **Knowledge graph**: graph DB where nodes are entities and edges are relationships; effectively a collection of related semantic triples
-  - vector DB + knowledge graph can be combined in **hybrid RAG**
 
 ## MapReduce / Big Data
 
@@ -200,13 +158,10 @@
   - input split across cluster nodes/partitions
   - **Map**: emit intermediate `(key, value)` pairs
   - **Shuffle/Sort**: group all values by key
-  - **Reduce**: combine each key's value list into final output
+  - **Reduce**: combine into final output
   - **Combiner**: optional local pre-reduction before shuffle
 - **Programmer writes**: mapper + reducer; framework handles distribution.
-- **Distributed storage**:
-  - **GFS**: Google File System for distributed MR storage
-  - **HDFS**: Hadoop Distributed File System
-  - HDFS basics: one **NameNode** master, many **DataNodes**
+- **Distributed storage**: GFS, HDFS
 - **Hadoop**: open-source implementation of MapReduce ideas.
 - **YARN**: "MapReduce v2"; supports non-MR apps too, improves scalability/utilization, enables near-real-time workloads better than MRv1.
 - **MRv1**: mainly batch-oriented static distributed processing.
@@ -231,10 +186,7 @@
   - `Storm` = stream
   - `Kafka` = messaging
 - **BSP(bulk synchronous parallel)**: alternative to MR for iterative computation.
-- **BSP superstep**:
-  - local computation
-  - communication
-  - barrier synchronization
+- **BSP superstep**: local computation, communication, barrier sync
 - **Graph processing**:
   - **Pregel**: Google BSP-style graph processing; named after the Pregel River from Euler's Seven Bridges of Konigsberg graph theory problem
   - **Giraph**: open-source Pregel-like system; graph only
@@ -255,7 +207,6 @@
   - **Clustering**: group data into **unlabeled** similarity-based clusters
   - **Association**: find co-occurrence/relationship rules in data
   - **Regression**: model relationship between variables, often to predict numeric outcomes
-  - Question framing: classification = "which label?"; clustering = "which natural group?"; association = "what occurs together?"; regression = "what numeric value?"
 - **Classification algorithms**:
   - **Decision tree / CART**: recursively split feature space with if/else tests; classification tree if target is categorical/class label, regression tree if target is continuous/numeric. Example: loan approval.
   - **SVM**: binary classifier that finds a separating hyperplane with maximum margin. Example: spam vs non-spam.
@@ -274,19 +225,12 @@
   - **Linear regression**: fit best straight line relating feature(s) to outcome. Example: predict salary from experience.
   - **Non-linear regression**: fit curved/polynomial relationship. Example: age vs TV viewing.
   - **Non-parametric modeling**: no fixed parametric form; more flexible but can overfit. Example: complex environmental/spatial trend surface.
-- **Ensemble learning**:
-  - combine multiple learners to improve prediction
-  - **Bagging**: train variants on resampled data, combine outputs. Example: stabilize noisy predictors.
-  - **Boosting**: iteratively reweight learners/features to reduce error. Example: improve weak classifiers.
-  - **Random Forest**: ensemble of many decision trees using voting/averaging. Example: credit-risk prediction.
+- **Ensemble learning**: combine multiple learners to improve prediction
 
 ## Machine Learning (ML)
 
 - **ML**: data-driven AI; learns patterns from data to optimize performance / minimize loss.
-- **AI styles**:
-  - **symbolic**: inference-based
-  - **reinforcement**: goals/rewards-based
-  - **neuro**: connection-based
+- **AI styles**: symbolic, reinforcement, neuro
 - **ML pipeline**: gather/clean data -> label if needed -> train -> deploy -> predict on new data
 - **Main ML types**:
   - **Supervised**: train with labeled data to predict labels for new data
@@ -297,23 +241,17 @@
   - **agent**: learner/decision maker
   - **environment**: what agent interacts with
   - **actions**: what agent can do
-  - goal: learn best **policy**
-  - models: `MDP`, `POMDP`
-  - examples: robotics, navigation
 - **Neural network (NN)**:
   - interconnected set of **weighted, nonlinear functions**
   - neuron computes **weighted sum + bias**, then applies **activation function**
-  - single neuron ~ multilinear regression + nonlinearity
 - **Activation functions**:
   - **identity**: linear pass-through
   - **binary threshold**: fires past threshold
   - **rectifier / ReLU-like**: ramp after threshold
   - **sigmoid**: smooth `0..1`
-  - **tanh**: symmetric sigmoid
   - key idea: **nonlinearity is essential**; without it, network is just a big linear equation
 - **Training / backprop**:
   - learning = iterative weight adjustment to reduce error/loss
-  - **backpropagation** updates weights from output layer backward
   - key hyperparameters: **learning rate**, **momentum**
 - **Layers / deep learning**:
   - networks have input, hidden, output layers
@@ -331,164 +269,53 @@
 - **Convolution**:
   - slide kernel/filter over input, pointwise multiply, sum
   - used for blur/sharpen/edge detection in images
-  - CNNs learn such filters automatically
 - **Generative models**:
   - **GAN**: generator vs discriminator; generates realistic synthetic data
   - **Encoder-decoder / VAE**: encode into latent space, decode/generate new data from latent points
-- **Common uses**:
-  - classification/recognition
-  - anomaly detection
-  - prediction
-  - numeric estimation
-  - object detection (`YOLO`)
+- **Common uses**: classification/recognition, anomaly detection, prediction, numeric estimation, object detection (`YOLO`),
 - **Hardware / deployment**:
   - **GPUs** major accelerator for deep learning
   - also `TPU`, `FPGA`, edge devices, browsers
-- **Risks/issues**:
-  - bias
-  - deepfakes
-  - easy foolability
-  - lack of explainability
-  - unchecked power
+- **Risks/issues**: bias, deepfakes, easy foolability, lack of explainability, unchecked power,
 
 ## Visualization
 
 - **Data visualization**: turn data into images/graphics to gain insight, communicate, and support decisions/actions.
-- **Single-variable viz**:
-  - pie chart: relative fractions
-  - histogram/bar chart: frequency/count distribution
-  - bubble plot: relative magnitude
-  - word cloud/wordle: relative keyword/topic strength
-- **Multivariate viz**:
-  - one graphic can encode multiple variables at once
-  - classic example: **Minard's Napoleon march** graphic
-- **Spatial viz**:
-  - plotting data on maps reveals geographic patterns directly
-  - useful for outbreaks, store locations, planning, aggregated regional data
+- **Single-variable viz**: pie chart, histogram/bar chart, bubble plot, word cloud/wordle
+- **Multivariate viz**: one graphic can encode multiple variables at once (Minard's Napoleon march)
+- **Spatial viz**: plotting data on maps reveals geographic patterns directly  (outbreaks, locations)
 - **Choropleth map**: map with regions shaded by data value.
   - **unclassed choropleth**: continuous scale
   - **classed choropleth**: discrete value ranges/classes
 - **Spatio-temporal viz**:
   - combine space + time to show movement, trends, and change over time
-  - often shown with animation
-- **Interactivity**:
-  - turn layers/items on or off
-  - drill down / roll up
-  - explore time dimension
 - **Real-time viz**: adds immediacy/current relevance; examples include traffic, earthquakes, stocks.
-- **Network viz**:
-  - shows relationships between entities
-  - visualize both **node attributes** and **edge attributes**
-  - edge encoding can use color, thickness, arrows, dashes, labels
-- **Visualization is art + science**:
-  - involves visual perception, color theory, composition, grouping, contrast, symmetry, semiotics
-- **Good design**:
-  - emphasize the substance/data, not decorative technique
+- **Network viz**: shows relationships between entities
+- **Visualization is art + science**: involves visual perception, color theory, composition, grouping, contrast, symmetry, semiotics
 
 ## Data Governance and Security
 
-- **Key surrounding data issues**:
-  - privacy
-  - security
-  - ethics
-  - trust
-  - compliance
-  - governance
-- **Privacy**:
-  - based on **Fair Information Practices (FIP/FEP)**: openness, disclosure, secondary-use limits, correctability, security
-  - concerns collection/use/sharing of personal data
-  - modern digital systems heavily track users
-- **Security**:
-  - prevent **unauthorized access** to data
-  - technical protections: server protection, encryption, passwords, biometrics
-  - includes new attack surfaces like **IoT**
+- **Key surrounding data issues**: privacy, security, ethics, trust, compliance, governance
+- **Privacy**: concerns collection/use/sharing of personal data
+- **Security**: prevent **unauthorized access** to data
 - **Privacy vs security**:
-  - **security** = preventing unauthorized access
-  - **privacy** = limiting/controlling authorized access and proper use
-  - security is more **technical**; privacy compliance is more **legal/regulatory**
-- **Ethics**:
-  - fairness and bias in AI/ML
-  - face recognition bias
-  - deepfakes / fake media / fake news / disinformation
-  - mitigation: reduce bias, improve model interpretability
-- **Trust**:
-  - trust in organizations using data responsibly
-  - trust increases with **transparency**, **value delivery**, **accountability/consequence acceptance**
+  - **security** = preventing unauthorized access (technical)
+  - **privacy** = limiting/controlling authorized access and proper use (legal)
+- **Ethics**: fairness and bias, deepfakes, fake news
+- **Trust**: trust increases with transparency, value delivery, accountability/consequence acceptance
 - **Compliance**:
-  - legal/regulatory control over data handling
   - **GDPR**: EU-wide privacy regulation protecting personal data/privacy of EU citizens
   - US approach is more patchwork
-- **Governance**:
-  - rules, policies, procedures, guidelines for collection, storage, and use of data
-  - goal: ensure high data quality across the full data lifecycle
-  - governance = authority/control/planning/monitoring/enforcement over data assets
-- **Data curation**:
-  - processes/tools to maintain high-quality data; `GIGO` matters
-  - goals: visibility, accessibility, interoperability, reuse, repurposing, transparency
-  - **governance != curation**: governance sets policies; curation executes/maintains quality data
-- **Data provenance / lineage**:
+- **Data provenance / lineage**: 
   - **provenance**: origin/history of data
   - **lineage**: data's journey to current use
-  - form of **metadata**
-  - helps establish trust in data
-- **MDM (Master Data Management)**:
-  - maintain a single, accurate, consistent shared reference for critical/master data
-  - avoids duplication, inconsistency, errors, wasted space, extra network traffic
-- **Governance + security + privacy**:
-  - tightly linked "trinity"
-  - failures lead to breaches, fines, lawsuits, customer loss, and major risk
 
 ## Generative AI (GenAI)
 
-- **Traditional ML/DM vs GenAI**:
-  - traditional ML/DM learns patterns from existing data to classify/predict outputs
-  - **GenAI** generates **new content/data**
-- **GAN**:
-  - **Generative Adversarial Network**
-  - two NNs in opposition:
-    - **generator** creates fake/generated samples
-    - **discriminator** judges whether samples look real
-  - early major GenAI breakthrough
+- **Traditional ML/DM vs GenAI**: traditional ML/DM learns patterns from existing data to classify/predict outputs
 - **Encoder / decoder / latent space**:
   - **encoder** maps input to **latent/encoded space**
   - **decoder** maps latent representation back to output
-  - generation can come from sampling/interpolating in latent space
 - **Autoencoder / VAE**:
   - **autoencoder** = encoder + decoder
   - **VAE**: encoder outputs a **distribution** instead of one point; decoder samples from it
-- **Transformers**:
-  - based on **attention**
-  - key idea: compute relationships/affinities among tokens
-  - important because attention is **parallelizable**
-  - know **self-attention** vs **cross-attention**
-- **Prompting / generation**:
-  - decoder takes a **prompt** and generates output based on learned patterns/context
-- **Context**:
-  - "context is everything"
-  - attention has a **quadratic bottleneck** as context grows
-- **Fine-tuning (FT)**:
-  - adapt a general model to a specialized domain such as medicine or law
-  - **ReFT** mentioned as a newer FT method
-- **RAG**:
-  - augment model with external memory/context such as **KG**, **DBs**, or text
-  - issues: context mismatch, poor chunking
-- **GenAI outputs / modalities**:
-  - text
-  - code
-  - images
-  - video
-  - music
-  - 3D content
-  - can also generate molecules, architecture plans, circuit layouts, etc.
-- **Other generation approaches**:
-  - diffusion models
-  - radiance modeling
-  - point-cloud modeling
-- **New directions**:
-  - **SLMs** (small language models)
-  - **MoE** (mixture of experts)
-  - multimodal LLMs
-  - world models
-  - reasoning models
-  - agents
-  - standards/ecosystem: `DSPy`, `MCP`, `A2A`, `ADK`
