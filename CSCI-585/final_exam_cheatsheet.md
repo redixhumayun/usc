@@ -43,6 +43,8 @@
   - **Refine**: exact geometry check
 - **Spatial indexes**:
   - **R-tree**: most common; indexes spatial objects via hierarchy of `MBRs`
+    - **R+ tree**: avoids overlapping MBRs by clipping/splitting objects across nodes
+    - **R* tree**: improves tree quality via reinsertion on overflow; generally best performance
   - **k-d tree**: recursively partitions space by alternating dimensions/axes
   - **Quadtree**: recursively subdivides 2D space into 4 regions; adaptive subdivision only where needed
   - **Octree**: 3D version of quadtree
@@ -94,10 +96,6 @@
   - **OLE-DB**: COM-based low-level DB connectivity using **consumers** and **providers**
   - **ADO**: higher-level unified interface over OLE-DB/DAO/RDO
   - **ADO.NET**: .NET data access; **DataSet** = disconnected in-memory DB representation; strong `XML` support
-- **JDBC**:
-  - Java DB connectivity API
-  - connect to DB using URL
-  - workflow: **Connection** -> **Statement** -> execute query -> **ResultSet** -> iterate rows
 - **Middleware styles**:
   - **server-adjacent**: `CGI`, `JSP`, `ASP`, `SSI`, servlets, sockets, `RMI`, `CORBA`
   - **standalone**: **Web Application Server (WAS)**
@@ -319,3 +317,4 @@
 - **Autoencoder / VAE**:
   - **autoencoder** = encoder + decoder
   - **VAE**: encoder outputs a **distribution** instead of one point; decoder samples from it
+- **RAG (Retrieval-Augmented Generation)**: grounds an LLM by retrieving relevant documents from a DB at query time and injecting them into the prompt
