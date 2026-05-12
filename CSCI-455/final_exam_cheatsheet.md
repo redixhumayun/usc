@@ -125,6 +125,14 @@
 - `BufferedReader in = new BufferedReader(new InputStreamReader(myURL.openStream()));`
 - Read lines with `in.readLine()` — basis for browsers, web crawlers
 
+## Equality: == vs .equals()
+
+- **`==`**: checks **reference equality** — are both variables pointing to the same object in memory?
+- **`.equals()`**: checks **value equality** — do both objects have the same content?
+- `new String("hello") == new String("hello")` → `false` (different objects)
+- `new String("hello").equals(new String("hello"))` → `true` (same content)
+- Rule: always use `.equals()` to compare object values; `==` only for primitives or checking same reference
+
 ## Object Creation Methods
 
 - **`new` operator**: `A a = new A();` — standard
