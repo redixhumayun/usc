@@ -42,6 +42,8 @@ localparam
     st_comp = 4'b0100,
     st_done = 4'b1000;
 
+localparam max_count = 4'd15;
+
 assign {qd, qc, ql, qi} = state;
 
 always @(posedge clk, posedge reset) begin : cu_n_du
@@ -67,21 +69,34 @@ always @(posedge clk, posedge reset) begin : cu_n_du
                 // load m[i] into max
                 // load m[i] into min
                 // increment i
+                max <= m[i];
+                min <= m[i];
+                i <= i + 1;
 
                 // state transitions in the control unit
                 // transition unconditionally to st_comp
+                state <= st_comp;
             end
 
             st_comp: begin
                 // complete the data-path operations
                 // if m[i] is greater than max, then load max with m[i]
                 // if m[i] is less than min, then load min with m[i]
+                if (m[i] >= max) begin
+                    max <= m[i];
+                end else if (m[i] <= min) begin
+                    min <= m[i];
+                end
 
                 // state transitions in the control unit
                 // if i reaches terminal count, transition to st_done
                 // otherwise remain in st_comp
+                if (i == max_count) begin
+                    state <= st_done;
+                end
 
                 // increment i outside conditional branches
+                i <= i + 1;
             end
 
             st_done: begin
