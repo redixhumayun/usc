@@ -41,6 +41,8 @@ localparam
     st_cmxf = 7'b0100000, // "Compare with Max for the first time after a sequence of comparisons in st_cmn" state
     st_done = 7'b1000000; // "Done finding Min and Max" state
 
+localparam max_count = 4'd15;
+
 assign {qd, qcmxf, qcmn, qcmnf, qcmx, ql, qi} = state;
 
 always @(posedge clk, posedge reset) begin : cu_n_du
@@ -72,26 +74,72 @@ always @(posedge clk, posedge reset) begin : cu_n_du
 
             st_cmx: begin
                 // RTL operations in the data path
+                if (m[i] >= max) begin
+                    max <= m[i];
+                    i <= i + 1;
+                end
 
                 // state transitions in the control unit
+                if (i != max_count && m[i] >= max) begin
+                    state <= st_cmx;
+                end
+                if (m[i] < max) begin
+                    state <= st_cmnf;
+                end
+                if (i == max_count && m[i] >= max) begin
+                    state <= st_done;
+                end
             end
 
             st_cmnf: begin
                 // RTL operations in the data path
+                if (m[i] < min) begin
+                    min <= m[i];
+                end
+                i <= i + 1;
 
                 // state transitions in the control unit
+                if (i != max_count) begin
+                    state <= st_cmn;
+                end
+                if (i == max_count) begin
+                    state <= st_done;
+                end
             end
 
             st_cmn: begin
                 // RTL operations in the data path
+                if (m[i] <= min) begin
+                    min <= m[i];
+                    i <= i + 1;
+                end
 
                 // state transitions in the control unit
+                if (m[i] <= min && i != max_count) begin
+                    state <= st_cmn;
+                end
+                if (m[i] > min) begin
+                    state <= st_cmxf;
+                end
+                if (i == max_count && m[i] <= min) begin
+                    state <= st_done;
+                end
             end
 
             st_cmxf: begin
                 // RTL operations in the data path
+                if (m[i] > max) begin
+                    max <= m[i];
+                end
+                i <= i + 1;
 
                 // state transitions in the control unit
+                if (i != max_count) begin
+                    state <= st_cmx;
+                end
+                if (i == max_count) begin
+                    state <= st_done;
+                end
             end
 
             st_done: begin
