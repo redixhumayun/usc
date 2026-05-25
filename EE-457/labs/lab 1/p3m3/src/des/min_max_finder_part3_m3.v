@@ -120,7 +120,7 @@ always @(posedge clk, posedge reset) begin : cu_n_du
                     state <= st_cmn;
                 end
                 if (m[i] > min && flag == 0) begin
-                    state <= state <= st_cmx;
+                    state <= st_cmx;
                 end
                 if (i == max_count && (m[i] <= min || flag == 1)) begin
                     state <= st_done;
