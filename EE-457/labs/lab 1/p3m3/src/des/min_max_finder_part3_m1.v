@@ -81,6 +81,8 @@ localparam
     st_cmn = 5'b01000, // "Compare each number with Min and Update Min if needed" state
     st_done = 5'b10000; // "Done finding Min and Max" state
 
+localparam max_count = 4'd15;
+
 assign {qd, qcmn, qcmx, ql, qi} = state;
 
 always @(posedge clk, posedge reset) begin : cu_n_du
@@ -109,14 +111,56 @@ always @(posedge clk, posedge reset) begin : cu_n_du
 
             st_cmx: begin
                 // RTL operations in the data path
+                if (m[i] >= max) begin
+                    max <= m[i];
+                    i <= i + 1;
+                    flag <= 0;
+                end else begin
+                    if (flag == 1) begin
+                        flag <= 0;
+                        i <= i + 1;
+                    end else begin
+                        flag <= 1;
+                    end
+                end
 
                 // state transitions in the control unit
+                if (i != max_count && (m[i] >= max || flag == 1)) begin
+                    state <= st_cmx;
+                end
+                if (m[i] < max && flag == 0) begin
+                    state <= st_cmn;
+                end
+                if (i == max_count && (m[i] >= max || flag == 1)) begin
+                    state <= st_done;
+                end
             end
 
             st_cmn: begin
                 // RTL operations in the data path
+                if (m[i] <= min) begin
+                    min <= m[i];
+                    i <= i + 1;
+                    flag <= 0;
+                end else begin
+                    if (flag == 1) begin
+                        flag <= 0;
+                        i <= i + 1;
+                    end else begin
+                        flag <= 1;
+                    end
+                end
 
                 // state transitions in the control unit
+                if (i != max_count && (m[i] <= min || flag == 1)) begin
+                    state <= st_cmn;
+                end
+                if (m[i] > min && flag == 0) begin
+                    state <= state <= st_cmx;
+                end
+                if (i == max_count && (m[i] <= min || flag == 1)) begin
+                    state <= st_done;
+                end
             end
 
             st_done: begin
