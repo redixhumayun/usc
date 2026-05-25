@@ -1,40 +1,4 @@
 // EE457 RTL Exercises
-// min_max_finder_part3_M3.v (Part 3 method 3 (compared to method 1) uses a flag and merges CMx and CMxF and also CMn and CMnF)
-// Written by Gandhi Puvvada
-// June 5, 2010, 
-// Given an array of 16 unsigned 8-bit numbers, we need to find the maximum and the minimum number
- 
-
-`timescale 1 ns / 100 ps
-
-module min_max_finder_part3_m3 (
-    max,
-    min,
-    start,
-    clk,
-    reset,
-    qi,
-    ql,
-    qcmx,
-    qcmn,
-    qd
-);
-
-input start;
-input clk;
-input reset;
-output [7:0] max;
-output [7:0] min;
-output qi;
-output ql;
-output qcmx;
-output qcmn;
-output qd;
-
-reg [7:0] m [0:15];
-
-reg [4:0] state;
-// EE457 RTL Exercises
 // min_max_finder_part3_m3.v (Part 3 method 3 uses a flag and merges cmx/cmxF and cmn/cmnF)
 // Written by Gandhi Puvvada
 // June 5, 2010
