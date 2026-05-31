@@ -80,6 +80,8 @@ module ee457_alu_tb;
   	always #5 clk = ~clk;
 	
 	initial begin
+		$dumpfile("dump.vcd");
+		$dumpvars(0, ee457_alu_tb);
 		// Initialize Inputs
 		clk = 0;
 		rst = 1;

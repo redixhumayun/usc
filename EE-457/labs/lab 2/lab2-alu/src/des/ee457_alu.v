@@ -130,16 +130,16 @@ module ee457_alu(
         // Set the propagate bits based on the mode    
         case (mode)
             2'b00: begin // 64-bit
-                propagate = /* changeme */ {8'b00000000}; 
+                propagate = /* changeme */ {8'b11111111};
             end
             2'b01: begin // 32-bit
-                propagate = /* changeme */ {8'b00000000}; 
+                propagate = /* changeme */ {8'b11101111};
             end
             2'b10: begin // 16-bit
-                propagate = /* changeme */ {8'b00000000}; 
+                propagate = /* changeme */ {8'b10101011};
             end
             2'b11: begin // 8-bit
-                propagate = /* changeme */ {8'b00000000}; 
+                propagate = /* changeme */ {8'b00000001};
             end
         endcase
     end
@@ -161,7 +161,7 @@ module ee457_alu(
                 // Set the carry-in for the next 8-bit addition to an
                 // appropriate bit.
                 // ======================================================
-                mycin = /* changeme */ mycout;
+                mycin = /* changeme */ cin;
                 end
             // Perform the next 8-bit addition with the 9-th output 
             // being the carry-out
@@ -221,14 +221,14 @@ module ee457_alu(
         // Add 
         if (func == FUNC_ADD)
             begin
-            uov <= /* changeme */ 1'b0; 
-            sov <= /* changeme */ 1'b0; 
+            uov <= /* changeme */ arith_res[64];
+            sov <= /* changeme */ !(opa[63] ^ opb[63]) & (arith_res[63] ^ opa[63]);
             end
         // Sub 
         else if (func == FUNC_SUB || func == FUNC_SLT)
             begin
-            uov <= /* changeme */ 1'b0; 
-            sov <= /* changeme */ 1'b0; 
+            uov <= /* changeme */ ~arith_res[64];
+            sov <= /* changeme */ !(opa[63] ^ opb_int[63]) & (arith_res[63] ^ opa[63]);
             end		
     end
     
@@ -239,7 +239,7 @@ module ee457_alu(
     // Be sure to take overflow into account 
     //            (Note: SLT assumes signed operands)
     // ======================================================
-    assign slt_flag = /* changeme */ 1'b0; 
+    assign slt_flag = /* changeme */ $signed(opa) < $signed(opb); 
 
     assign res = res_fb;
     assign zero = (res == 64'b0) ? 1 : 0;
