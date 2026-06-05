@@ -1,3 +1,4 @@
 /lectures
 /**/*.vcd
 /**/*.out
+*.jar
