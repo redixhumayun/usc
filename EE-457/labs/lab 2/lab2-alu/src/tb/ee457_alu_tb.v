@@ -426,7 +426,7 @@ module ee457_alu_tb;
 			$display("Test 18 passed: SLT 10");
 
 		// MY OWN TESTS
-		// Test 19: SLT Test For Equal Values
+		// Test 19: SLT Test For Equal Values 11
 		opa = 64'h0000000000000001;
 		opb = 64'h0000000000000001;
 		func = FUNC_SLT;
@@ -436,7 +436,11 @@ module ee457_alu_tb;
 		i=i+1;
 
 		//	Check test 19
-		if(sov != )
+		if(res != 64'h0000000000000000)
+			$display("Test 19 failed: SLT 11");
+		else
+			$display("Test 19 passed: SLT 11");
+		
 
 		// Add stimulus here
 		$stop();
