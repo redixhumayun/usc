@@ -42,7 +42,7 @@ cmat:
 	.word   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0
 	.word   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0
 
-n:	.word 3
+n:	.word 12
 
 nline:  .asciiz "\n"				#Define new line string
 sp:		.asciiz " "
@@ -72,18 +72,63 @@ main:
 	jal	PMAT 
 
 # YOUR CODE HERE
+# Register map:
+# $t0 = slt temp (i, j checks)   $t1 = slt temp (k check)
+# $t2 = i   $t3 = j   $t4 = k
+# $t5 = i*N (computed once per i iteration)
+# $t6 = A[i][k]   $t7 = B[k][j]   $t8 = product   $t9 = C[i][j] accumulator
 
+addi $t2, $0, 0		# i = 0
+i_loop:
+	slt $t0, $t2, $s1	# i < N
+	beq $t0, $0, i_exit	# if i >= N, exit
+	mult $t2, $s1		# i * N
+	mflo $t5		# $t5 = i*N, reused in j and k loops
+	addi $t3, $0, 0		# j = 0
 
+j_loop:
+	slt $t0, $t3, $s1	# j < N
+	beq $t0, $0, i_increment # if j >= N, go to i_increment
+	addi $t4, $0, 0		# k = 0
+	add $t9, $0, $0		# accumulator = 0
 
+k_loop:
+	slt $t1, $t4, $s1	# k < N
+	beq $t1, $0, j_increment # if k >= N, go to j_increment
 
+	add $t6, $t5, $t4	# i*N + k
+	sll $t6, $t6, 2		# 4(i*N + k)
+	add $t6, $t6, $s2	# A_base + 4(i*N + k)
+	lw $t6, 0($t6)		# $t6 = A[i][k]
 
+	mult $t4, $s1		# k * N
+	mflo $t7		# $t7 = k*N
+	add $t7, $t7, $t3	# k*N + j
+	sll $t7, $t7, 2		# 4(k*N + j)
+	add $t7, $t7, $s3	# B_base + 4(k*N + j)
+	lw $t7, 0($t7)		# $t7 = B[k][j]
 
+	mult $t6, $t7		# A[i][k] * B[k][j]
+	mflo $t8		# $t8 = product
+	add $t9, $t9, $t8	# accumulate into C[i][j]
 
+	addi $t4, $t4, 1	# k++
+	j k_loop
 
+j_increment:
+	add $t6, $t5, $t3	# i*N + j
+	sll $t6, $t6, 2		# 4(i*N + j)
+	add $t6, $t6, $s4	# C_base + 4(i*N + j)
+	sw $t9, 0($t6)		# C[i][j] = accumulator
 
+	addi $t3, $t3, 1	# j++
+	j j_loop
 
+i_increment:
+	addi $t2, $t2, 1	# i++
+	j i_loop
 
-
+i_exit:
 
 
 # END CODE
