@@ -72,62 +72,62 @@ main:
 	jal	PMAT 
 
 # YOUR CODE HERE
-addi $t3, $0, 0	#	i = 0
+# Register map:
+# $t0 = slt temp (all checks)
+# $t1 = A row pointer (address of A[i][k], advances by 4 each k iteration)
+# $t2 = i   $t3 = j   $t4 = k
+# $t5 = i*N (computed once per i iteration)
+# $t6 = A[i][k]   $t7 = B[k][j]   $t8 = product   $t9 = C[i][j] accumulator
+
+addi $t2, $0, 0		# i = 0
 i_loop:
-	slt $t0, $t3, $s1	#	i < n
-	beq $t0, $0, i_exit	#	if i >= n, go to exit
-	addi $t4, $0, 0	# j = 0
-	j j_loop
+	slt $t0, $t2, $s1	# i < N
+	beq $t0, $0, FINISH	# if i >= N, FINISH
+	mult $t2, $s1		# i * N
+	mflo $t5		# $t5 = i*N, reused in j and k loops
+	addi $t3, $0, 0		# j = 0
 
 j_loop:
-	slt $t0, $t4, $s1	#	j < n
-	beq $t0, $0, i_increment # if j >= n, go to i_increment
-	add $t5, $0, $0 # k = 0
-	add $t9, $0, $0	#	$t9 = 0, use this for accumulating C[i][j]
+	slt $t0, $t3, $s1	# j < N
+	beq $t0, $0, i_increment # if j >= N, go to i_increment
+	addi $t4, $0, 0		# k = 0
+	add $t9, $0, $0		# accumulator = 0
+	sll $t1, $t5, 2		# $t1 = 4*(i*N) = byte offset of A[i][0]
+	add $t1, $t1, $s2	# $t1 = A_base + 4*(i*N) = address of A[i][0]
 
 k_loop:
-	slt $t2, $t5, $s1
-	beq $t2, $0, j_increment
+	slt $t0, $t4, $s1	# k < N
+	beq $t0, $0, j_increment # if k >= N, go to j_increment
 
-	mult $t3, $s1	# i * n
-	mflo $t6	#	$t6 = i * n
-	add $t6, $t6, $t5	# i * n + k
-	sll $t6, $t6, 2	# 4(i * n + k)
-	add $t6, $t6, $s2	# A_base + 4(i * n + k)
-	lw $t6, 0($t6)	# $t6 = A[i][k]
-	
-	mult $t5, $s1	# k * n
-	mflo $t7	#	$t7 = k * n
-	add $t7, $t7, $t4 # k * n + j
-	sll $t7, $t7, 2 # 4(k * n + j)
-	add $t7, $t7, $s3	#	B_base + 4(k * n + j)
-	lw $t7, 0($t7)	#	$t7 = B[k][j]
+	lw $t6, 0($t1)		# $t6 = A[i][k]
 
-	mult $t6, $t7	#	A[i][k] * B[k][j]
-	mflo $t8	#	$t8 = A[i][k] * B[k][j]
-	add $t9, $t9, $t8	#	$s5 = C[i][j] + A[i][k] * B[k][j]
+	mult $t4, $s1		# k * N
+	mflo $t7		# $t7 = k*N
+	add $t7, $t7, $t3	# k*N + j
+	sll $t7, $t7, 2		# 4(k*N + j)
+	add $t7, $t7, $s3	# B_base + 4(k*N + j)
+	lw $t7, 0($t7)		# $t7 = B[k][j]
 
-	addi $t5, $t5, 1	# k = k + 1
+	mult $t6, $t7		# A[i][k] * B[k][j]
+	mflo $t8		# $t8 = product
+	add $t9, $t9, $t8	# accumulate into C[i][j]
+
+	addi $t4, $t4, 1	# k++
+	addi $t1, $t1, 4	# advance A pointer to A[i][k+1]
 	j k_loop
 
 j_increment:
-	mult $t3, $s1	# i * n
-	mflo $t6	# $t6 = i * n
-	add $t6, $t6, $t4	# i * n + j
-	sll $t6, $t6, 2	#	4(i * n + j)
-	add $t6, $t6, $s4	#	base_C + 4(i * n + j)
-	sw $t9, 0($t6)	#	C[i][j] = $t9
+	add $t6, $t5, $t3	# i*N + j
+	sll $t6, $t6, 2		# 4(i*N + j)
+	add $t6, $t6, $s4	# C_base + 4(i*N + j)
+	sw $t9, 0($t6)		# C[i][j] = accumulator
 
-	addi $t4, $t4, 1	# j = j + 1
-	j j_loop # loop again
+	addi $t3, $t3, 1	# j++
+	j j_loop
 
 i_increment:
-	addi $t3, $t3, 1	# i = i + 1
+	addi $t2, $t2, 1	# i++
 	j i_loop
-
-i_exit:
-	#	empty body
-
 
 # END CODE
 FINISH:	
@@ -137,7 +137,7 @@ FINISH:
 	lw  $a2, 0($a2)
 	jal	PMAT 
 
-#   Exit
+	#   Exit
 	li	 $v0,10
 	syscall
 

@@ -73,7 +73,8 @@ main:
 
 # YOUR CODE HERE
 # Register map:
-# $t0 = slt temp (i, j checks)   $t1 = slt temp (k check)
+# $t0 = slt temp (all checks)
+# $t1 = A row pointer (address of A[i][k], advances by 4 each k iteration)
 # $t2 = i   $t3 = j   $t4 = k
 # $t5 = i*N (computed once per i iteration)
 # $t6 = A[i][k]   $t7 = B[k][j]   $t8 = product   $t9 = C[i][j] accumulator
@@ -81,7 +82,7 @@ main:
 addi $t2, $0, 0		# i = 0
 i_loop:
 	slt $t0, $t2, $s1	# i < N
-	beq $t0, $0, i_exit	# if i >= N, exit
+	beq $t0, $0, FINISH	# if i >= N, FINISH
 	mult $t2, $s1		# i * N
 	mflo $t5		# $t5 = i*N, reused in j and k loops
 	addi $t3, $0, 0		# j = 0
@@ -91,15 +92,14 @@ j_loop:
 	beq $t0, $0, i_increment # if j >= N, go to i_increment
 	addi $t4, $0, 0		# k = 0
 	add $t9, $0, $0		# accumulator = 0
+	sll $t1, $t5, 2		# $t1 = 4*(i*N) = byte offset of A[i][0]
+	add $t1, $t1, $s2	# $t1 = A_base + 4*(i*N) = address of A[i][0]
 
 k_loop:
-	slt $t1, $t4, $s1	# k < N
-	beq $t1, $0, j_increment # if k >= N, go to j_increment
+	slt $t0, $t4, $s1	# k < N
+	beq $t0, $0, j_increment # if k >= N, go to j_increment
 
-	add $t6, $t5, $t4	# i*N + k
-	sll $t6, $t6, 2		# 4(i*N + k)
-	add $t6, $t6, $s2	# A_base + 4(i*N + k)
-	lw $t6, 0($t6)		# $t6 = A[i][k]
+	lw $t6, 0($t1)		# $t6 = A[i][k]
 
 	mult $t4, $s1		# k * N
 	mflo $t7		# $t7 = k*N
@@ -113,6 +113,7 @@ k_loop:
 	add $t9, $t9, $t8	# accumulate into C[i][j]
 
 	addi $t4, $t4, 1	# k++
+	addi $t1, $t1, 4	# advance A pointer to A[i][k+1]
 	j k_loop
 
 j_increment:
@@ -128,9 +129,6 @@ i_increment:
 	addi $t2, $t2, 1	# i++
 	j i_loop
 
-i_exit:
-
-
 # END CODE
 FINISH:	
 	la	$a0, msgc
@@ -139,7 +137,7 @@ FINISH:
 	lw  $a2, 0($a2)
 	jal	PMAT 
 
-#   Exit
+	#   Exit
 	li	 $v0,10
 	syscall
 
