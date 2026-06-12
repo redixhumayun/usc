@@ -42,7 +42,7 @@ cmat:
 	.word   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0
 	.word   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0
 
-n:	.word 12
+n:	.word 3
 
 nline:  .asciiz "\n"				#Define new line string
 sp:		.asciiz " "
