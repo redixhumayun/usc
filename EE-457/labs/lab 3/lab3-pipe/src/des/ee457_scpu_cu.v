@@ -94,7 +94,8 @@
         begin
         aluop = 2'b00;
         // TODO: Set the necessary control signals
-
+        alusrc = 1'b1;
+        regw = 1'b1;
 
         end
 

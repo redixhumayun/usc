@@ -166,6 +166,14 @@ module ee457_pipe_cpu(
 
     // TODO: Define MEM/WB pipeline signals
     //  We suggest names with the prefix mem_wb_<signal>
+    //  MEM/WB pipeline signals
+    reg [31:0]      mem_wb_alu_result;
+    reg [31:0]      mem_wb_dmem_rdata;
+    reg [1:0]       mem_wb_memtoreg;
+    reg [1:0]       mem_wb_regwrite;
+    reg [5:0]       mem_wb_write_reg_id;
+
+    wire wb_wdata;
     
 
     //=================================
@@ -241,11 +249,11 @@ module ee457_pipe_cpu(
 
     // TODO: Connect the signals to the HDU
     ee457_hdu hdu(
-        .ex_lw( /* map appropriate signal */ ),
-        .ex_wa( /* map appropriate signal */ ),
-        .id_ra( /* map appropriate signal */ ),
-        .id_rb( /* map appropriate signal */ ),
-        .stall( /* map appropriate signal */ ),
+        .ex_lw( /* map appropriate signal */ id_ex_memread),
+        .ex_wa( /* map appropriate signal */ id_ex_rt),
+        .id_ra( /* map appropriate signal */ rs),
+        .id_rb( /* map appropriate signal */ rt),
+        .stall( /* map appropriate signal */ hdu_stall),
         .irwrite( irwrite ),
         .pcwrite( pcwrite )
     );
@@ -255,9 +263,9 @@ module ee457_pipe_cpu(
     ee457_regfile_2r1w regfile (
         .ra(reg_ra),
         .rb(reg_rb),
-        .wa(/* map appropriate signal */),
-        .wdata(/* map appropriate signal */),
-        .wen(/* map appropriate signal */),
+        .wa(/* map appropriate signal */ mem_wb_write_reg_id),
+        .wdata(/* map appropriate signal */ wb_wdata),
+        .wen(/* map appropriate signal */ mem_wb_regwrite),
         .clk(clk),
         .rst(rst),
         .radata(reg_radata),
@@ -266,14 +274,14 @@ module ee457_pipe_cpu(
 
     // TODO: assign the signals you connect to the regfile above
     //   to the primary outputs (for debugging purposes)
-    assign reg_wa = /* Add appropriate signal */;
-    assign regwrite = /* Add appropriate signal */;
-    assign reg_wdata = /* Add appropriate signal */;
+    assign reg_wa = /* Add appropriate signal */ mem_wb_write_reg_id;
+    assign regwrite = /* Add appropriate signal */ mem_wb_regwrite;
+    assign reg_wdata = /* Add appropriate signal */ wb_wdata;
 
     // TODO: Use hdu_stall and other signals to produce the 
     //       signal which we call `insert_bubble` which we
     //       use in the id_ex pipe to insert a bubble.
-    assign insert_bubble = /* Add appropriate logic */ ;	
+    assign insert_bubble = /* Add appropriate logic */ branch_taken || hdu_stall || instruct_flushed;
 
     // ID/EX Stage Register process
     always @(posedge clk)
@@ -347,12 +355,12 @@ module ee457_pipe_cpu(
 
     // TODO: Connect the signals to the forwarding unit
     ee457_FU fu	(
-        .mem_regwrite( /* Map me to the appropriate signal */ ),
-        .mem_wa( /* Map me to the appropriate signal */ ),
-        .wb_regwrite( /* Map me to the appropriate signal */ ),
-        .wb_wa( /* Map me to the appropriate signal */ ),
-        .ex_ra( /* Map me to the appropriate signal */ ),
-        .ex_rb( /* Map me to the appropriate signal */ ),
+        .mem_regwrite( /* Map me to the appropriate signal */ ex_mem_regwrite),
+        .mem_wa( /* Map me to the appropriate signal */ ex_mem_write_reg_id),
+        .wb_regwrite( /* Map me to the appropriate signal */ mem_wb_regwrite),
+        .wb_wa( /* Map me to the appropriate signal */ mem_wb_write_reg_id),
+        .ex_ra( /* Map me to the appropriate signal */ id_ex_rs),
+        .ex_rb( /* Map me to the appropriate signal */ id_ex_rt),
         .alu_sela(  alu_sela ),
         .alu_selb(  alu_selb )
     );
@@ -362,19 +370,19 @@ module ee457_pipe_cpu(
     begin
         // TODO: Describe the forwarding muxes
         if(alu_sela == 2'b01)
-            ina_fu = /* appropriate signal */;
+            ina_fu = /* appropriate signal */ex_mem_alu_result;
         else if(alu_sela ==	2'b10)
-            ina_fu = /* appropriate signal */;		
+            ina_fu = /* appropriate signal */wb_wdata;		
         else
-            ina_fu = /* appropriate signal */;
+            ina_fu = /* appropriate signal */ id_ex_reg_radata;
 
 
         if(alu_selb == 2'b01)
-            inb_fu = /* appropriate signal */;
+            inb_fu = /* appropriate signal */ex_mem_alu_result;
         else if(alu_selb ==	2'b10)
-            inb_fu = /* appropriate signal */;		
+            inb_fu = /* appropriate signal */wb_wdata;		
         else
-            inb_fu = /* appropriate signal */;
+            inb_fu = /* appropriate signal */ id_ex_reg_rbdata;
     end
         
     // ALU Control
@@ -411,7 +419,7 @@ module ee457_pipe_cpu(
     always @(posedge clk)
     begin
         // TODO:  Update the next line
-        if(rst == 1 || /* Add check to flush instruction */ )
+        if(rst == 1 || /* Add check to flush instruction */ branch_taken)
             begin
             ex_mem_opcode <= 6'b0;
             ex_mem_branch <= 1'b0;
@@ -426,6 +434,7 @@ module ee457_pipe_cpu(
             ex_mem_memtoreg <= 1'b0;
             // TODO:  One signal has been forgotten add it
             // here and assign it in the `else` section below
+            ex_mem_reg_rbdata <= 32'bX;
 
             end
         else
@@ -442,6 +451,7 @@ module ee457_pipe_cpu(
             ex_mem_regwrite <= id_ex_regwrite;
             ex_mem_memtoreg <= id_ex_memtoreg;
             // TODO:  Add the forgotten signal assignment
+            ex_mem_reg_rbdata <= id_ex_reg_rbdata;
 
             end
     end
@@ -452,16 +462,16 @@ module ee457_pipe_cpu(
 
     // TODO: Produce the logic for branch_taken
     assign branch_taken = 
-        /* Add appropriate signal */ || 
+        /* Add appropriate signal */ ex_mem_jump || 
         (ex_mem_branch && 
-            (ex_mem_opcode == OP_BEQ && /* Add appropriate check */ || 
-                ex_mem_opcode == OP_BNE && /* Add appropriate check */));
+            (ex_mem_opcode == OP_BEQ && /* Add appropriate check */ ex_mem_alu_zero == 1 || 
+                ex_mem_opcode == OP_BNE && /* Add appropriate check */ ex_mem_alu_zero == 0));
 
     // TODO: Determine what signals to output to the data memory
-    assign dmem_addr = /* appropriate signal */ ;
-    assign dmem_wdata = /* appropriate signal */ ;
-    assign dmemread = /* appropriate signal */ ;
-    assign dmemwrite = /* appropriate signal */ ;
+    assign dmem_addr = /* appropriate signal */ ex_mem_alu_result;
+    assign dmem_wdata = /* appropriate signal */ ex_mem_reg_rbdata;
+    assign dmemread = /* appropriate signal */ ex_mem_memread;
+    assign dmemwrite = /* appropriate signal */ ex_mem_memwrite;
 
 
     // TODO: Add the MEM/WB pipeline register.  
@@ -474,12 +484,20 @@ module ee457_pipe_cpu(
         if(rst == 1)
             begin
             // TODO: add appropriate signal initialization
-
+            mem_wb_write_reg_id <= 5'bX;
+            mem_wb_dmem_rdata <= 32'bX;
+            mem_wb_alu_result <= 32'bX;
+            mem_wb_memtoreg <= 1'b0;
+            mem_wb_regwrite <= 1'b0;
             end
         else
             begin
             // TODO: add appropriate signal updates
-
+            mem_wb_write_reg_id <= ex_mem_write_reg_id;
+            mem_wb_dmem_rdata <= dmem_rdata;
+            mem_wb_alu_result <= ex_mem_alu_result;
+            mem_wb_memtoreg <= ex_mem_memtoreg;
+            mem_wb_regwrite <= ex_mem_regwrite;
             end
     end
     
@@ -488,6 +506,7 @@ module ee457_pipe_cpu(
     //=================================
 
     // TODO: implement the mem_to_reg mux using the appropriate signals
+    assign wb_wdata = mem_wb_memtoreg ? mem_wb_dmem_rdata : mem_wb_alu_result;
       
 
 endmodule
