@@ -176,9 +176,6 @@ module ee457_pipe_cpu_tb;
 	always@(posedge clk)
 	begin
 		cc= cc+1;
-		// Caution the instruction being fetched may be due to a stall or 
-		//  instructions that will be flushed
-		$display("cc = %d. Opcode coming out of IMEM: %s",cc, if_opname);
 	end
 	
 	task prog1chk();

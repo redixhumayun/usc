@@ -169,11 +169,11 @@ module ee457_pipe_cpu(
     //  MEM/WB pipeline signals
     reg [31:0]      mem_wb_alu_result;
     reg [31:0]      mem_wb_dmem_rdata;
-    reg [1:0]       mem_wb_memtoreg;
-    reg [1:0]       mem_wb_regwrite;
-    reg [5:0]       mem_wb_write_reg_id;
+    reg             mem_wb_memtoreg;
+    reg             mem_wb_regwrite;
+    reg [4:0]       mem_wb_write_reg_id;
 
-    wire wb_wdata;
+    wire [31:0] wb_wdata;
     
 
     //=================================
@@ -451,7 +451,7 @@ module ee457_pipe_cpu(
             ex_mem_regwrite <= id_ex_regwrite;
             ex_mem_memtoreg <= id_ex_memtoreg;
             // TODO:  Add the forgotten signal assignment
-            ex_mem_reg_rbdata <= id_ex_reg_rbdata;
+            ex_mem_reg_rbdata <= inb_fu;
 
             end
     end
@@ -507,6 +507,7 @@ module ee457_pipe_cpu(
 
     // TODO: implement the mem_to_reg mux using the appropriate signals
     assign wb_wdata = mem_wb_memtoreg ? mem_wb_dmem_rdata : mem_wb_alu_result;
+
       
 
 endmodule
