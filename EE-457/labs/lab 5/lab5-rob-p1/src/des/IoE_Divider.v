@@ -163,7 +163,7 @@ module In_Order_divider (clk, rst, start, memory_write_complete);
     //the correct state or not. 
     //Check whether the divider corresponding to the collection_pointer is ready
     //for collection or not.
-    assign next_divider_ready_for_collection = (single_div_states[assign_pointer] == Qd);
+    assign next_divider_ready_for_collection = (single_div_states[collection_pointer] == Qd);
 
     assign memory_write_complete = (top_state == Complete);
 
