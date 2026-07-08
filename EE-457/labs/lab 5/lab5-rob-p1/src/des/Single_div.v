@@ -29,7 +29,7 @@ always @(posedge Clk, posedge Reset)
   begin  : CU_n_DU
     if (Reset)
        begin
-        	state <= INITIAL;
+				state <= INITIAL;
 	      X <= 8'hXX;        // to avoid recirculating mux controlled by Reset
 	      Y <= 8'hXX;	   // to avoid recirculating mux controlled by Reset 
 	      Quotient <= 8'hXX; // to avoid recirculating mux controlled by Reset

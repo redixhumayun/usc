@@ -152,7 +152,7 @@ module In_Order_divider (clk, rst, start, memory_write_complete);
 
     //check whether the divider corresponding to the assign_pointer is ready to
     //be assigned or not
-    assign next_divider_not_available = (            );
+    assign next_divider_not_available = (single_div_states[assign_pointer] == Qc || single_div_states[assign_pointer] == Qd);
     // This is rather unnecessary name change from next_divider_not_available to
     // stall here. But we left it here as we will add "rob_full" to this line
     // in the next design.
@@ -163,7 +163,7 @@ module In_Order_divider (clk, rst, start, memory_write_complete);
     //the correct state or not. 
     //Check whether the divider corresponding to the collection_pointer is ready
     //for collection or not.
-    assign next_divider_ready_for_collection = (         );
+    assign next_divider_ready_for_collection = (single_div_states[assign_pointer] == Qd);
 
     assign memory_write_complete = (top_state == Complete);
 
@@ -212,7 +212,7 @@ module In_Order_divider (clk, rst, start, memory_write_complete);
                     // divisor pair from the memory is read.
                     // Under what conditions will you read a dividend divisor
                     // pair and assign it to a single divider.
-                    if (            )
+                    if (stall == 0 && memory_read_complete == 0)
                     begin
                         assign_pointer <= assign_pointer + 1; // increment assign_pointer.
                         // increment memory read pointer.
@@ -231,9 +231,9 @@ module In_Order_divider (clk, rst, start, memory_write_complete);
                     if (next_divider_ready_for_collection == 1'b1)
                     begin
                         collection_pointer <= collection_pointer + 1;
-                        mem_quotient_remainder[mem_qr_pointer][15:8] <= (  )
+                        mem_quotient_remainder[mem_qr_pointer][15:8] <= (quotient_of_IoE_div[collection_pointer]);
 
-                        mem_quotient_remainder[mem_qr_pointer][7:0] <=  (  )
+                        mem_quotient_remainder[mem_qr_pointer][7:0] <=  (remainder_of_IoE_div[collection_pointer]);
 
                         mem_clocks_of_IoE_graduation[mem_qr_pointer] <=
                             clock_counter;
