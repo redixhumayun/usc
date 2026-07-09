@@ -137,11 +137,16 @@ module Out_of_Order_divider (clk, rst, start, memory_write_complete);
     // Hint: In part 1 we looked at the next divider to be assigned and checked
     // whether it was available or not. However in this part we check whether ANY
     // divider is available or not.
-    assign no_divider_available =      ;
+    assign no_divider_available = (
+        (single_div_states[0] == Qc || single_div_states[0] == Qd) && 
+        (single_div_states[1] == Qc || single_div_states[1] == Qd) &&
+        (single_div_states[2] == Qc || single_div_states[2] == Qd) &&
+        (single_div_states[3] == Qc || single_div_states[3] == Qd)
+    );
     // Task #2: Fill in the stall condition
     // Hint: In part 1, we stalled when no divider was available, is it enough
     // in this part 2? What else needs to be added?
-    assign stall = /* some condition here &&/||*/    no_divider_available;
+    assign stall = /* some condition here &&/||*/ rob_full ||  no_divider_available;
     assign memory_write_complete = (state == Complete);
 
     // The following wires are assigned the dividend divisor pairs and rob tag.
@@ -195,7 +200,7 @@ module Out_of_Order_divider (clk, rst, start, memory_write_complete);
                     // divisor pair from the memory is read and a new rob entry
                     // is allocated. Under what conditions will you read a
                     // dividend divisor pair and assign it to a single divider.
-                    if (        )
+                    if (stall == 0 && memory_read_complete == 0)
                     begin
                         rob_wp <= rob_wp + 1; // increment rob write_pointer.
                         // increment memory read pointer.
@@ -217,9 +222,9 @@ module Out_of_Order_divider (clk, rst, start, memory_write_complete);
                         // bit is reset. Can you use your excellent reverse
                         // engineering skills and figure out what the tag bits are? :)
                         mem_quotient_remainder[mem_qr_pointer][15:8] <=
-						    rob_qr[/*Fill the tag bits*/][15:8];
+						    rob_qr[rob_rp[2:0]][15:8];
                         mem_quotient_remainder[mem_qr_pointer][7:0] <=
-						    rob_qr[/*Fill the tag bits*/][7:0];
+						    rob_qr[rob_rp[2:0]][7:0];
                         rob_ready[rob_rp[2:0]] <= 1'b0; // reset its ready bit
 
                         mem_clocks_of_rob_graduation[mem_qr_pointer] <=
@@ -317,6 +322,18 @@ module Out_of_Order_divider (clk, rst, start, memory_write_complete);
         //    ack_from_OoE_div for the current divider = 1'b1
         //  end
         // end
+        found_signal_for_issue_2 = 1'b0;
+        ack_from_OoE_div = 4'b0000;
+        begin
+            for (i = 0; i <= 3; i = i+1)
+            begin
+                if ((single_div_states[i] == Qd) && (found_signal_for_issue_2 == 1'b0))
+                begin
+                    ack_from_OoE_div[i] = 1'b1;
+                    found_signal_for_issue_2 = 1'b1;
+                end
+            end
+        end
 			
 			
     end
