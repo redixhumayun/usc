@@ -191,11 +191,19 @@ Construct & $O(n)$ & $O(n)$ & $O(n)$ \\
 
 - **Three base algorithms**:
   - **Kruskal's**: sort edges increasing, add if it doesn't create a cycle (Union-Find for the check). $O(m\log m)$.
-    - Pseudocode: $A=\emptyset$; Make-Set(`v`) for every vertex. Sort edges of `E` non-decreasing by cost. For each `(u,v)` in this order: if Find-Set(`u`) $\ne$ Find-Set(`v`), then $A = A \cup \{(u,v)\}$ and Union(`u,v`).
+    - Pseudocode:
+      - $A=\emptyset$; Make-Set(`v`) for every vertex.
+      - Sort edges of `E` non-decreasing by cost.
+      - For each `(u,v)` in this order: if Find-Set(`u`) $\ne$ Find-Set(`v`), then $A = A \cup \{(u,v)\}$ and Union(`u,v`).
   - **Prim's**: grows $S$ exactly like Dijkstra, attaches the min-cost edge crossing $S/V{-}S$ each step. $O(m\log n)$. (Dense-graph worst case: $m\log m = m\log n^2 = 2m\log n$ -- same complexity as Prim's.)
-    - Pseudocode: identical skeleton to Dijkstra's (grow `S` via Extract-Min + Decrease-Key), but relax on the **raw edge weight**, not cumulative distance: if $\text{key}(u) > l_e$ (not $d(v)+l_e$), Decrease-Key(`Q,u,`$l_e$). That's the one-line difference between "shortest path from $s$" and "min attachment cost to $S$."
+    - Pseudocode:
+      - Identical skeleton to Dijkstra's (grow `S` via Extract-Min + Decrease-Key).
+      - Relax on the **raw edge weight**, not cumulative distance: if $\text{key}(u) > l_e$ (not $d(v)+l_e$), Decrease-Key(`Q,u,`$l_e$).
+      - That's the one-line difference between "shortest path from $s$" and "min attachment cost to $S$."
   - **Reverse-Delete**: sort edges decreasing, remove if it doesn't disconnect the graph (BFS/DFS check per edge). $O(m^2)$.
-    - Pseudocode: sort edges of `E` non-increasing by cost. For each `(u,v)` in this order: if removing `(u,v)` doesn't disconnect the graph, remove it.
+    - Pseudocode:
+      - Sort edges of `E` non-increasing by cost.
+      - For each `(u,v)` in this order: if removing `(u,v)` doesn't disconnect the graph, remove it.
 - **Cut property** (proves Kruskal's/Prim's): the min-cost edge crossing *any* cut $(S,V{-}S)$ -- see diagram above -- is in every MST.
 - **Cycle property** (proves Reverse-Delete): the max-cost edge on *any* cycle is never in an MST.
 
@@ -245,6 +253,6 @@ Construct & $O(n)$ & $O(n)$ & $O(n)$ \\
   - Pure-power $f(n)$ (e.g. $n^{k}$): ratio is a fixed constant, independent of $n$ $\Rightarrow$ holds outright or not at all, no threshold needed.
 - **Master theorem does NOT apply** if: multiple distinct recursive terms (e.g. $T(n)=T(n/2)+T(n/4)+n$), or $a<1$.
 - **Common series** (useful for recursion-tree / brute-force solving when Master theorem doesn't apply):
-  - Arithmetic: $\sum_{i=1}^n i = \frac{n(n+1)}{2} = \Theta(n^2)$.
-  - Geometric: $\sum_{i=0}^n r^i = \frac{r^{n+1}-1}{r-1}$ ($r\ne1$) -- $r<1$: converges, $\Theta(1)$ (dominated by first term); $r>1$: dominated by last term, $\Theta(r^n)$.
-  - Harmonic: $\sum_{i=1}^n \frac{1}{i} = \Theta(\log n)$.
+  - Arithmetic: $\sum_{i=1}^n i = \frac{n(n+1)}{2} = \Theta(n^2)$. Look for: cost grows by a fixed *additive* amount each step -- e.g. nested loop `for i=1..n: for j=1..i` does $1+2+\dots+n$ total work.
+  - Geometric: $\sum_{i=0}^n r^i = \frac{r^{n+1}-1}{r-1}$ ($r\ne1$) -- $r<1$: converges, $\Theta(1)$ (dominated by first term); $r>1$: dominated by last term, $\Theta(r^n)$. Look for: cost shrinks/grows by a fixed *ratio* each recursion-tree level -- e.g. $T(n)=T(n/2)+T(n/4)+n^2$'s level costs $n^2,\frac{5}{16}n^2,(\frac{5}{16})^2n^2,\dots$ ($r=5/16$).
+  - Harmonic: $\sum_{i=1}^n \frac{1}{i} = \Theta(\log n)$. Look for: cost term shrinks as $1/i$ (not by a fixed ratio) -- e.g. $\sum_{i=1}^n \frac{n}{i} = n\cdot H_n = \Theta(n\log n)$, common when subproblem $i$ does $n/i$ work.
