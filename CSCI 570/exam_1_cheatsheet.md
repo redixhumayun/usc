@@ -55,6 +55,11 @@
 
 ## Growth-Rate / Ordering Quick Hacks
 
+- **Formal definitions**:
+  - $f(n)=O(g(n))$: $\exists c>0,n_0$ s.t. $f(n)\le cg(n)\ \forall n\ge n_0$.
+  - $f(n)=o(g(n))$: $\forall c>0,\exists n_0$ s.t. $f(n)<cg(n)\ \forall n\ge n_0$.
+  - $f(n)=\Omega(g(n))$: $\exists c>0,n_0$ s.t. $f(n)\ge cg(n)\ \forall n\ge n_0$.
+  - $f(n)=\Theta(g(n))$: $\exists c_1,c_2>0,n_0$ s.t. $c_1g(n)\le f(n)\le c_2g(n)\ \forall n\ge n_0$.
 - **Core rule**: $\log n = o(n^\epsilon)$ for any fixed $\epsilon>0$; nested logs strictly decrease too -- $\log(h(n))=o(h(n))$ for any $h(n)\to\infty$ (so $\log\log n=o(\log n)$, etc.).
 - **3-tier comparison** for compound functions (e.g. $3^n n^2\log^5 n$ vs $2^n n^8\log n$): compare **exponential** component first; only if tied, compare **polynomial** component; only if still tied, compare **polylog** component.
 - **Take log of both sides** for tower functions (e.g. $n^{\log n}$ vs $n\log n$): $\log_2(n^{\log n})=(\log n)^2$, $\log_2(n\log n)=\log n+\log\log n$. Gotcha: ratio of logs $\to c\ne1$ means originals are **not** $\Theta$ of each other (only conclude $\Theta$ if ratio $\to 1$).
@@ -239,3 +244,7 @@ Construct & $O(n)$ & $O(n)$ & $O(n)$ \\
   - Exponential $f(n)$ (e.g. $2^n$): ratio $af(n/b)/f(n)$ still depends on $n$ $\Rightarrow$ derive explicit threshold $N$.
   - Pure-power $f(n)$ (e.g. $n^{k}$): ratio is a fixed constant, independent of $n$ $\Rightarrow$ holds outright or not at all, no threshold needed.
 - **Master theorem does NOT apply** if: multiple distinct recursive terms (e.g. $T(n)=T(n/2)+T(n/4)+n$), or $a<1$.
+- **Common series** (useful for recursion-tree / brute-force solving when Master theorem doesn't apply):
+  - Arithmetic: $\sum_{i=1}^n i = \frac{n(n+1)}{2} = \Theta(n^2)$.
+  - Geometric: $\sum_{i=0}^n r^i = \frac{r^{n+1}-1}{r-1}$ ($r\ne1$) -- $r<1$: converges, $\Theta(1)$ (dominated by first term); $r>1$: dominated by last term, $\Theta(r^n)$.
+  - Harmonic: $\sum_{i=1}^n \frac{1}{i} = \Theta(\log n)$.
