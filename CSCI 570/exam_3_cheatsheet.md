@@ -92,9 +92,6 @@ Organized by the **relationship between source and target**, not by which specif
   - Edge-to-clause encoding, monotone SAT (VC $\to$ Min-3-SAT): one variable per vertex; one clause $(u\lor v\lor v)$ per edge (repeat a literal to pad to exactly 3 -- padding by repetition never changes what a clause satisfies).
   - Uniform weight + special-vertex adjustment (HC $\to$ Zero-Weight-Cycle): all directed edges weight 1, except edges *leaving* one designated vertex $s$, weighted $-(n-1)$. Only a simple cycle using exactly $n$ edges (i.e. Hamiltonian) can sum to exactly 0.
 
-**5. Target needs new gadget vertices to force/fix a property $\to$ isolated fixed-cost gadget.** Watch for the "arbitrary construction choice changes the answer" bug here specifically.
-  - Parity-fixing triangle gadget (VC $\to$ Even-Degree VC): handshake lemma $\Rightarrow$ \#odd-degree vertices is even; pair them arbitrarily; for pair $(u_i,v_i)$ add $w_i,a_i,b_i$ + edges $u_iw_i, w_iv_i, w_ia_i, w_ib_i, a_ib_i$ (triangle on $\{w_i,a_i,b_i\}$, **not just a path**). $k'=k+2p$. The triangle's edges can't be covered by anything outside $\{w_i,a_i,b_i\}$, so it forces $\ge2$ new vertices *regardless of* whether $u_i,v_i$ are separately needed elsewhere -- a plain path gadget instead lets a min cover that happens to include both $u_i,v_i$ "buy the gadget for free," which is pairing-dependent and breaks the reduction.
-
 ## Hamiltonian Cycle (HC) & TSP
 
 - **HC**: does G have a simple cycle visiting every vertex exactly once? Certificate: ordered vertex list; certifier checks all present once, consecutive pairs (+wraparound) are edges.
