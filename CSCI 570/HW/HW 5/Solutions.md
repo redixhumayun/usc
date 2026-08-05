@@ -6,7 +6,13 @@
 
 **Certificate:** a truth assignment to the variables.
 
-**Certifier:** evaluate all k clauses under the assignment (polynomial time), count how many are satisfied, and check that the count is ≥ (15/16)k.
+**Certifier:**
+
+- Evaluate all k clauses under the assignment.
+- Count how many are satisfied.
+- Check that the count is ≥ (15/16)k.
+
+(All polynomial time.)
 
 ### 2. NP-hardness: reduce from 3-SAT
 
@@ -48,23 +54,29 @@ This proves G satisfiable ⇔ G' has an assignment satisfying ≥15/16 of its cl
 
 **Certificate:** a set S of k vertices in G.
 
-**Certifier:** check that (1) every vertex in S belongs to G, (2) every pair of vertices in S has an edge between them in G, and (3) |S| = k. Checking all pairs is O(k²), which is polynomial in the input size.
+**Certifier:**
+
+- Every vertex in S belongs to G.
+- Every pair of vertices in S has an edge between them in G.
+- |S| = k.
+
+(Checking all pairs is O(k²), which is polynomial in the input size.)
 
 ### 2. NP-hardness: reduce from Independent Set
 
-**Construction.** Given a graph G = (V, E) and integer k, construct G' = (V, E') — the **complement graph** of G — by flipping every edge: (u, v) ∈ E' iff (u, v) ∉ E. This is a polynomial-time construction (same vertex set, edges flipped).
+**Construction.** Given an Independent Set instance — a graph G = (V, E) and integer k — construct G' = (V, E'), the **complement graph** of G, by flipping every edge: (u, v) ∈ E' iff (u, v) ∉ E. This is a polynomial-time construction (same vertex set, edges flipped).
 
-**Claim:** G has a clique of size k iff G' has an independent set of size k.
+**Claim:** G has an independent set of size k iff G' has a clique of size k.
 
-**(⇒) G has a clique of size k ⇒ G' has an independent set of size k.**
+**(⇒) G has an independent set of size k ⇒ G' has a clique of size k.**
 
-Let S be a clique of size k in G, so every pair of vertices in S has an edge between them in G. Since G' is formed by flipping every edge of G, every one of those edges is removed in G', so no pair of vertices in S has an edge between them in G'. Hence S is an independent set of size k in G'.
+Let S be an independent set of size k in G, so no pair of vertices in S has an edge between them in G. Since G' is formed by flipping every edge of G, every one of those missing edges is added in G', so every pair of vertices in S now has an edge between them in G'. Hence S is a clique of size k in G'.
 
-**(⇐) G' has an independent set of size k ⇒ G has a clique of size k.**
+**(⇐) G' has a clique of size k ⇒ G has an independent set of size k.**
 
-Let S be an independent set of size k in G', so no pair of vertices in S has an edge between them in G'. Flipping the edges of G' recovers G, so every pair of vertices in S that had no edge in G' now has an edge in G. Hence S is a clique of size k in G.
+Let S be a clique of size k in G', so every pair of vertices in S has an edge between them in G'. Flipping the edges of G' recovers G, so every one of those edges is removed in G, meaning no pair of vertices in S has an edge between them in G. Hence S is an independent set of size k in G.
 
-This proves G has a clique of size k ⇔ G' has an independent set of size k, i.e., Independent Set ≤p Clique. Combined with Clique ∈ NP, this gives **Clique is NP-complete.**
+This proves G has an independent set of size k ⇔ G' has a clique of size k, i.e., Independent Set ≤p Clique. Combined with Clique ∈ NP, this gives **Clique is NP-complete.**
 
 ## Problem 2b: Dense Subgraph Problem is NP-complete
 
@@ -72,7 +84,13 @@ This proves G has a clique of size k ⇔ G' has an independent set of size k, i.
 
 **Certificate:** a subset of vertices V' ⊆ V.
 
-**Certifier:** check that (1) |V'| ≤ k, (2) every vertex in V' is unique and belongs to G, and (3) count the edges of G with both endpoints in V' (the induced edge set E'), and check |E'| ≥ m. Checking all pairs within V' is O(k²), which is polynomial in the input size.
+**Certifier:**
+
+- |V'| ≤ k.
+- Every vertex in V' is unique and belongs to G.
+- Count the edges of G with both endpoints in V' (the induced edge set E'), and check |E'| ≥ m.
+
+(Checking all pairs within V' is O(k²), which is polynomial in the input size.)
 
 ### 2. NP-hardness: reduce from Clique
 
@@ -98,7 +116,14 @@ This proves G has a clique of size k ⇔ the Dense Subgraph instance (G, k, k(k�
 
 **Certificate:** a subset of at least K courses out of the n given courses.
 
-**Certifier:** check that (1) every course in the selected subset belongs to the original set of n courses, (2) no course is repeated (all elements unique), (3) the subset has size ≥ K, and (4) for every pair of selected courses, their time intervals do not overlap. Checking all pairs within the selected subset is polynomial in the input size.
+**Certifier:**
+
+- Every course in the selected subset belongs to the original set of n courses.
+- No course is repeated (all elements unique).
+- The subset has size ≥ K.
+- For every pair of selected courses, their time intervals do not overlap.
+
+(Checking all pairs within the selected subset is polynomial in the input size.)
 
 ### 2. NP-hardness: reduce from Independent Set
 
@@ -131,7 +156,13 @@ This proves G has an independent set of size k ⇔ the course-scheduling instanc
 
 **Certificate:** a set S of vertices (proposed cover), with |S| ≤ k.
 
-**Certifier:** check that every vertex in S belongs to G, that |S| ≤ k, and that every edge in E has at least one endpoint in S. Checking every edge against S is polynomial (O(|E|)).
+**Certifier:**
+
+- Every vertex in S belongs to G.
+- |S| ≤ k.
+- Every edge in E has at least one endpoint in S.
+
+(Checking every edge against S is polynomial, O(|E|).)
 
 ### 2. NP-hardness: reduce from (general) Vertex Cover
 
@@ -167,7 +198,14 @@ This proves G has a vertex cover of size ≤k iff G' (with all even degrees) has
 
 **Certificate:** a set S of vertices with |S| ≤ k.
 
-**Certifier:** check that every vertex in S belongs to G, that all vertices are unique, that |S| ≤ k, and that the edges of G with at least one endpoint in S number at least t. This is polynomial time (O(|E|)).
+**Certifier:**
+
+- Every vertex in S belongs to G.
+- All vertices are unique.
+- |S| ≤ k.
+- The edges of G with at least one endpoint in S number at least t.
+
+(This is polynomial time, O(|E|).)
 
 ### 2. NP-hardness: reduce from (general) Vertex Cover
 
@@ -193,7 +231,14 @@ This proves G has a vertex cover of size ≤k ⇔ the Partial Vertex Cover insta
 
 **Certificate:** a subset S of cities (vertices) with |S| = K.
 
-**Certifier:** check that |S| = K, that all elements of S are unique, that every element of S belongs to G, and count the edges of G with both endpoints in S (taking care not to double-count an edge from each of its two endpoints), checking that this count is ≥ M. This is polynomial time.
+**Certifier:**
+
+- |S| = K.
+- All elements of S are unique.
+- Every element of S belongs to G.
+- Count the edges of G with both endpoints in S (taking care not to double-count an edge from each of its two endpoints), and check that this count is ≥ M.
+
+(This is polynomial time.)
 
 ### 2. NP-hardness: reduce from Clique
 
@@ -217,7 +262,13 @@ This proves G has a clique of size k ⇔ the constructed instance is a YES, i.e.
 
 **Certificate:** a set S of literals (variables) to be set true, with |S| ≤ k.
 
-**Certifier:** check that |S| ≤ k, and evaluate all clauses under the assignment (variables in S set true, all others false), confirming every clause is satisfied. This is polynomial time.
+**Certifier:**
+
+- |S| ≤ k.
+- Evaluate all clauses under the assignment (variables in S set true, all others false).
+- Confirm every clause is satisfied.
+
+(This is polynomial time.)
 
 ### 2. NP-hardness: reduce from Vertex Cover
 
@@ -249,7 +300,13 @@ This proves G has a vertex cover of size ≤k ⇔ the constructed Min-3-SAT inst
 
 **Certificate:** an assignment of truth values to the n variables.
 
-**Certifier:** plug the assignment into all m clauses, count how many are satisfied, and check that this count is exactly m−2. This is polynomial time.
+**Certifier:**
+
+- Plug the assignment into all m clauses.
+- Count how many are satisfied.
+- Check that this count is exactly m−2.
+
+(This is polynomial time.)
 
 ### 2. NP-hardness: reduce from SAT
 
