@@ -1,3 +1,11 @@
+## Graph Basics
+
+- **Complete graph**: every pair of vertices is connected by an edge.
+- **Subgraph**: a graph formed from a subset of a larger graph's vertices and edges.
+- **Dense graph**: a graph whose edge count is close to the maximum possible (close to a complete graph).
+- **Edge count of a complete graph on n vertices** $=n(n-1)/2$: each of the n vertices has degree $n-1$; summing degrees over all vertices counts every edge twice (once from each endpoint), so divide by 2.
+- **Bridge**: an edge whose removal disconnects the graph (increases the number of connected components). A bridge can never be part of any cycle -- a cycle needs an alternate path between its two endpoints, and removing a bridge eliminates the only path between the two sides it connects.
+
 ## Complexity Classes
 
 ```{=latex}
@@ -65,11 +73,13 @@ Match the target problem's "shape" to narrow candidates fast -- this is more tha
 - **Clause-satisfaction**: boolean formula, satisfying (or threshold-satisfying) assignment. $\to$ 3-SAT and variants. Cue words: "assignment," "clauses," "literals."
 - **Dense-subset / extremal-subgraph**: a subset achieving a density/edge-count target. $\to$ Clique, Dense Subgraph. Cue words: "at least m edges among k vertices," "fully connected."
 
-## Independent Set vs Vertex Cover
+## Independent Set vs Vertex Cover vs Set Cover/Packing
 
 - **Fact**: S is an independent set in $G$ $\iff$ $V-S$ is a vertex cover in $G$.
 - Proof: for any edge $(u,v)$, exactly 3 valid placements across $S,V-S$ (never both in S) -- case-check each.
 - Gives both directions for free: $\text{IS}\le_p\text{VC}$ (ask box "VC of size $\le n-k$?") and $\text{VC}\le_p\text{IS}$ (ask box "IS of size $\ge n-k$?").
+- **VC = special case of Set Cover**: let universe $=E$, and for each vertex $v$ let $S_v=$ edges incident to $v$ (every edge belongs to exactly 2 sets, one per endpoint -- a restricted family, unlike general Set Cover). A Vertex Cover of size k = a Set Cover using k of these $S_v$'s (their union hits every edge).
+- **IS = special case of Set Packing**: using the same $S_v$'s, an Independent Set of size k = a Set Packing using k of them (pairwise disjoint $\iff$ their vertices share no edge).
 
 ## Reduction Technique Library
 
@@ -95,8 +105,11 @@ Organized by the **relationship between source and target**, not by which specif
 ## Hamiltonian Cycle (HC) & TSP
 
 - **HC**: does G have a simple cycle visiting every vertex exactly once? Certificate: ordered vertex list; certifier checks all present once, consecutive pairs (+wraparound) are edges.
+- **HC vs HAM-Path**: a Hamiltonian Path just needs to visit every vertex exactly once (start/end can differ, no requirement to close the loop). A Hamiltonian Cycle additionally requires an edge closing the loop back to the start.
+- **HC $\Rightarrow$ HAM-Path**: removing any single edge from a Hamiltonian cycle leaves a Hamiltonian path (between that edge's two endpoints) -- a Hamiltonian cycle is a "stronger" structure that always contains a Hamiltonian path, but not vice versa.
+- A Hamiltonian cycle on n vertices has **exactly n edges** (one between each consecutive pair, plus the wraparound edge closing the cycle back to the start).
 - **HC is NP-complete**: reduce from VC, via a per-edge gadget so a Hamiltonian cycle in the constructed graph corresponds exactly to a valid vertex cover choice in G.
-- **TSP**: order all cities minimizing total tour cost (optimization); decision version asks for tour cost $\le D$.
+- **TSP**: defined on a **complete graph** (a distance/cost is given between every pair of cities). Order all cities minimizing total tour cost (optimization); decision version asks for tour cost $\le D$.
 - **TSP is NP-complete**: reduce from HC -- complete graph on same vertices, cost 1 on real G-edges, cost 2 otherwise, $D=|V|$. HC exists $\iff$ tour of cost $\le|V|$ exists.
 
 ## Exam Traps
