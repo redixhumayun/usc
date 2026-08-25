@@ -27,3 +27,7 @@
 
 
 August 20th, 4:30pm
+
+
+- send welcome email to community college students.
+- set up office hours on specific day and time. 1 hour twice a week to start with. 
