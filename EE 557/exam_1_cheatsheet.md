@@ -42,3 +42,26 @@ $$speedup < \frac{1}{1-F}$$
      $$S_P = \frac{T_{exe}(\text{without sp.})}{T_{exe}(\text{with sp.})} = \frac{s+pP}{s+p}$$
 
 - Grows **linearly** with $P$ (unbounded), unlike Amdahl's fixed-problem ceiling $1/(1-F)$.
+
+## Data Hazards
+
+- **RAW** (read after write, true dependency): $I_2$ reads a value before $I_1$ writes it.
+
+  ```{=latex}
+  \texttt{ADD R1,R2,R3}\\
+  \texttt{SUB R4,R1,R5}\quad\textit{// needs R1}
+  ```
+
+- **WAR** (write after read, anti-dependency): $I_2$ writes a register before $I_1$ reads the old value.
+
+  ```{=latex}
+  \texttt{SUB R4,R1,R5}\\
+  \texttt{ADD R1,R2,R3}\quad\textit{// overwrites R1}
+  ```
+
+- **WAW** (write after write, output dependency): $I_2$ writes the same register as $I_1$; final value depends on order.
+
+  ```{=latex}
+  \texttt{ADD R1,R2,R3}\\
+  \texttt{SUB R1,R4,R5}\quad\textit{// both write R1}
+  ```

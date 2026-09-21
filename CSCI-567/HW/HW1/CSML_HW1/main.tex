@@ -1,0 +1,666 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+
+\title{CSCI 567: Machine Learning\\Homework 1}
+\author{Aditeya Prajapati,Zaid Humanyun}
+\date{Fall 2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{Problem 1: Linear Algebra and Gradients Warm-up}
+
+\subsection*{1.1}
+
+\textbf{Question.}
+For a fixed vector $\mathbf{b}\in\mathbb{R}^n$ and a fixed symmetric
+matrix $A\in\mathbb{R}^{n\times n}$, compute the gradient with respect
+to $\mathbf{w}$ of
+\[
+g(\mathbf{w})
+=
+\mathbf{b}^{\top}\mathbf{w}
++
+\frac{1}{2}\mathbf{w}^{\top}A\mathbf{w}.
+\]
+
+\textbf{Answer.}
+The gradient of the first term is
+\[
+\nabla_{\mathbf{w}}(\mathbf{b}^{\top}\mathbf{w})
+=
+\mathbf{b}.
+\]
+
+For the second term,
+\[
+\nabla_{\mathbf{w}}
+\left(
+\frac{1}{2}\mathbf{w}^{\top}A\mathbf{w}
+\right)
+=
+\frac{1}{2}(A+A^{\top})\mathbf{w}.
+\]
+
+Since $A$ is symmetric, $A=A^{\top}$. Therefore,
+\[
+\boxed{
+\nabla_{\mathbf{w}}g(\mathbf{w})
+=
+\mathbf{b}+A\mathbf{w}
+}.
+\]
+
+\subsection*{1.2}
+
+\textbf{Question.}
+For a nonzero $\mathbf{x}\in\mathbb{R}^n$, what is
+$\operatorname{rank}(\mathbf{x}\mathbf{x}^{\top})$?
+Justify in one or two sentences.
+
+\textbf{Answer.}
+Every column of $\mathbf{x}\mathbf{x}^{\top}$ is a scalar multiple of
+$\mathbf{x}$, so its column space is one-dimensional. Since
+$\mathbf{x}\neq\mathbf{0}$, the matrix is nonzero. Hence,
+\[
+\boxed{
+\operatorname{rank}(\mathbf{x}\mathbf{x}^{\top})=1
+}.
+\]
+
+
+\subsection*{1.3}
+
+\textbf{Question.}
+For $A\in\mathbb{R}^{m\times n}$ and
+$B\in\mathbb{R}^{n\times m}$, show that
+\[
+\operatorname{tr}(AB)=\operatorname{tr}(BA).
+\]
+
+\textbf{Answer.}
+Using the definition of trace,
+\[
+\operatorname{tr}(AB)
+=
+\sum_{i=1}^{m}(AB)_{ii}
+=
+\sum_{i=1}^{m}\sum_{j=1}^{n}A_{ij}B_{ji}.
+\]
+
+Reordering the sums gives
+\[
+\sum_{i=1}^{m}\sum_{j=1}^{n}A_{ij}B_{ji}
+=
+\sum_{j=1}^{n}\sum_{i=1}^{m}B_{ji}A_{ij}.
+\]
+
+The expression on the right is $\operatorname{tr}(BA)$.
+Therefore,
+\[
+\boxed{
+\operatorname{tr}(AB)=\operatorname{tr}(BA)
+}.
+\]
+
+\subsection*{1.4}
+\textbf{Question.}
+Show that
+\[
+A=
+\begin{pmatrix}
+2 & 1\\
+1 & 2
+\end{pmatrix}
+\]
+is positive semidefinite.
+
+\textit{Hint: Write $\mathbf{x}^{\top}A\mathbf{x}$ as a sum of squares.}
+
+\textbf{Answer.}
+For any
+\[
+\mathbf{x}
+=
+\begin{pmatrix}
+x_1\\
+x_2
+\end{pmatrix},
+\]
+we have
+\[
+\mathbf{x}^{\top}A\mathbf{x}
+=
+2x_1^2+2x_1x_2+2x_2^2.
+\]
+
+We can rewrite this as
+\[
+2x_1^2+2x_1x_2+2x_2^2
+=
+x_1^2+x_2^2+(x_1+x_2)^2.
+\]
+
+Since this is a sum of squares,
+\[
+\mathbf{x}^{\top}A\mathbf{x}\geq 0
+\]
+for all $\mathbf{x}\in\mathbb{R}^2$. Therefore,
+\[
+\boxed{A\succeq 0},
+\]
+so $A$ is positive semidefinite.
+
+\section*{Problem 2: Name That Failure}
+\subsection*{2.1}
+\textbf{Question.}
+A sentiment classifier is trained and tested on movie reviews
+collected in 2019, with excellent IID test accuracy. Deployed on
+2026 social-media posts full of new slang, its accuracy drops sharply.
+\textbf{Answer.}
+\textbf{Distribution shift (external validity).}
+The deployment data comes from a different distribution than the
+training and test data because the model is now being used on
+social-media posts with new slang rather than 2019 movie reviews.
+Therefore, the IID test accuracy does not necessarily carry over to
+the new deployment setting.
+\subsection*{2.2}
+\textbf{Question.}
+An LLM scores 95\% on a well-known public benchmark. The benchmark's
+test questions, with answers, have been sitting in public GitHub
+repositories since before the model's training data was collected.
+\textbf{Answer.}
+\textbf{Contamination.}
+The benchmark questions and answers may have appeared in the model's
+training data. Therefore, the high benchmark score may partly result
+from exposure to the test data rather than true generalization.
+\subsection*{2.3}
+\textbf{Question.}
+A team makes 300 successive model tweaks, keeping each tweak whenever
+it improves the score on the competition's public test set. Their
+final public-test score turns out to be noticeably higher than their
+score on fresh data from the same source.
+\textbf{Answer.}
+\textbf{Adaptive overfitting.}
+The team repeatedly uses the same public test set to decide which
+model changes to keep. This allows information from the test set to
+influence model selection, causing the final model to overfit to that
+particular test set and perform worse on fresh data.
+\subsection*{2.4}
+\textbf{Question.}
+A model outscores physicians on a multiple-choice medical licensing
+exam, and a press release concludes it is ready to diagnose real
+patients.
+\textbf{Answer.}
+\textbf{Construct validity.}
+Performance on a multiple-choice licensing exam is not the same as
+the ability to diagnose real patients in a clinical setting.
+Therefore, a high exam score does not by itself establish that the
+model is ready for real-world diagnosis.
+\section*{Problem 3: How Much Can You Trust a Test-Set Number?}
+
+\subsection*{3.1}
+\textbf{Question.}
+How large should the test-set size $n$ be to guarantee that the
+empirical test accuracy is within $\epsilon$ of true accuracy with
+probability at least $1-\delta$? (Use Hoeffding's inequality as stated
+in lecture.) Evaluate it at $\delta=0.05$ for $\epsilon=0.01$ and for
+$\epsilon=0.001$, and state the general lesson about what one more
+decimal digit of certified precision costs.
+
+\textbf{Answer.}
+Hoeffding's inequality states
+\[
+P\left(|\hat{R}-R|\geq\epsilon\right)\leq 2e^{-2n\epsilon^2}.
+\]
+
+Requiring the empirical accuracy to be within $\epsilon$ of the true
+accuracy with probability at least $1-\delta$ means
+\[
+P\left(|\hat{R}-R|<\epsilon\right)\geq 1-\delta,
+\]
+which, taking complements, is equivalent to
+\[
+P\left(|\hat{R}-R|\geq\epsilon\right)\leq\delta.
+\]
+
+So it suffices to choose $n$ large enough that
+\[
+2e^{-2n\epsilon^2}\leq\delta.
+\]
+
+Dividing by 2,
+\[
+e^{-2n\epsilon^2}\leq\frac{\delta}{2}.
+\]
+
+Taking the natural log of both sides (monotonic, so the inequality
+direction is preserved),
+\[
+-2n\epsilon^2\leq\ln\left(\frac{\delta}{2}\right).
+\]
+
+Dividing by $-2\epsilon^2$ flips the inequality:
+\[
+n\geq\frac{\ln(\delta/2)}{-2\epsilon^2}=\frac{1}{2\epsilon^2}\ln\left(\frac{2}{\delta}\right).
+\]
+
+\[
+\boxed{
+n\geq\frac{1}{2\epsilon^2}\ln\left(\frac{2}{\delta}\right)
+}
+\]
+
+\textbf{Numeric evaluation at $\delta=0.05$.} We have
+$\ln(2/0.05)=\ln(40)\approx 3.6889$.
+
+\begin{itemize}
+\item $\epsilon=0.01$: $n\geq \dfrac{3.6889}{2(0.01)^2}=\dfrac{3.6889}{0.0002}\approx 18{,}445$.
+\item $\epsilon=0.001$: $n\geq \dfrac{3.6889}{2(0.001)^2}=\dfrac{3.6889}{0.000002}\approx 1{,}844{,}439$.
+\end{itemize}
+
+\textbf{General lesson.} Since $n$ scales as $1/\epsilon^2$, going from
+$\epsilon=0.01$ to $\epsilon=0.001$ — one more decimal digit of
+certified precision — is a $10\times$ tighter tolerance, which costs a
+$\boxed{100\times}$ larger test set ($\approx 18$K $\to \approx 1.84$M).
+Precision is expensive: each additional decimal digit of guaranteed
+accuracy costs two orders of magnitude more data.
+
+\subsection*{3.2}
+\textbf{Question.}
+Two test sets, two intervals. A fixed model is evaluated on two
+independent test sets of sizes $n_1$ and $n_2$, both drawn i.i.d. from
+the same $\mathcal{D}$, giving measured accuracies $A_1$ and $A_2$.
+
+\textbf{(i)} From Hoeffding, each test set yields a confidence
+interval $[A_j-\epsilon_j,\,A_j+\epsilon_j]$ that contains $\mu$ with
+probability at least $1-\delta_j$, where
+$\delta_j=2e^{-2n_j\epsilon_j^2}$. Compute the two 95\% half-widths for
+$n_1=50{,}000$ and $n_2=10{,}000$.
+
+\textbf{(ii)} Say the two intervals are \emph{simultaneously valid} if
+both contain $\mu$. Show that (a) simultaneous validity fails with
+probability at most $\delta_1+\delta_2$, and (b) whenever the
+intervals are simultaneously valid they must overlap, so
+$|A_1-A_2|\leq\epsilon_1+\epsilon_2$.
+
+\textbf{Answer.}
+\textbf{(i)} Solving $\delta_j=2e^{-2n_j\epsilon_j^2}$ for
+$\epsilon_j$:
+\[
+\frac{\delta_j}{2}=e^{-2n_j\epsilon_j^2}
+\quad\Longrightarrow\quad
+\ln\left(\frac{\delta_j}{2}\right)=-2n_j\epsilon_j^2
+\quad\Longrightarrow\quad
+\epsilon_j^2=\frac{1}{2n_j}\ln\left(\frac{2}{\delta_j}\right).
+\]
+
+\[
+\boxed{
+\epsilon_j=\sqrt{\dfrac{1}{2n_j}\ln\left(\dfrac{2}{\delta_j}\right)}
+}
+\]
+
+For a 95\% interval, $\delta_j=0.05$, so
+$\ln(2/0.05)=\ln(40)\approx 3.6889$.
+
+\begin{itemize}
+\item $n_1=50{,}000$: $\epsilon_1=\sqrt{\dfrac{3.6889}{100{,}000}}=\sqrt{0.000036889}\approx 0.00607$ (\,$\approx 0.61\%$\,).
+\item $n_2=10{,}000$: $\epsilon_2=\sqrt{\dfrac{3.6889}{20{,}000}}=\sqrt{0.00018445}\approx 0.01358$ (\,$\approx 1.36\%$\,).
+\end{itemize}
+
+The larger test set ($n_1$) gives a half-width about $\sqrt{5}\approx 2.24\times$
+tighter than the smaller one ($n_2$), consistent with $\epsilon\propto 1/\sqrt{n}$.
+
+\textbf{(ii)(a)} Let $B_1$ be the event that interval 1 does not
+contain $\mu$, and $B_2$ the event that interval 2 does not contain
+$\mu$. From Hoeffding,
+\[
+P(B_1)\leq\delta_1,
+\qquad
+P(B_2)\leq\delta_2.
+\]
+
+Simultaneous validity fails exactly when at least one of the two
+intervals misses $\mu$, i.e.\ when $B_1$ or $B_2$ occurs. By the union
+bound,
+\[
+P(B_1\cup B_2)\leq P(B_1)+P(B_2).
+\]
+
+Therefore
+\[
+\boxed{
+P(\text{simultaneous validity fails})
+=
+P(B_1\cup B_2)
+\leq
+\delta_1+\delta_2
+}.
+\]
+
+\textbf{(ii)(b)} Suppose the intervals are simultaneously valid, i.e.
+both contain $\mu$:
+\[
+A_1-\epsilon_1\leq\mu\leq A_1+\epsilon_1,
+\qquad
+A_2-\epsilon_2\leq\mu\leq A_2+\epsilon_2.
+\]
+
+Since $\mu$ is a single point lying in both intervals, the intervals
+must overlap.
+
+To bound $|A_1-A_2|$, chain the inequalities through $\mu$. First,
+using $A_2-\epsilon_2\leq\mu$ and $\mu\leq A_1+\epsilon_1$,
+\[
+A_2-\epsilon_2\leq A_1+\epsilon_1
+\quad\Longrightarrow\quad
+A_2-A_1\leq\epsilon_1+\epsilon_2.
+\]
+
+Symmetrically, using $A_1-\epsilon_1\leq\mu$ and $\mu\leq A_2+\epsilon_2$,
+\[
+A_1-\epsilon_1\leq A_2+\epsilon_2
+\quad\Longrightarrow\quad
+A_1-A_2\leq\epsilon_1+\epsilon_2.
+\]
+
+Combining the two bounds gives
+\[
+-(\epsilon_1+\epsilon_2)\leq A_1-A_2\leq \epsilon_1+\epsilon_2,
+\]
+
+which is exactly
+\[
+\boxed{
+|A_1-A_2|\leq\epsilon_1+\epsilon_2
+}.
+\]
+
+\section*{Problem 4: Why Mini-Batches Are Less Noisy Than Single-Example SGD}
+
+\subsection*{4.1}
+\textbf{Question.}
+One example. An index $I$ is drawn uniformly from $\{1,\dots,n\}$ and
+the step uses $\mathbf{g}_I$. Show that $\mathbb{E}[\mathbf{g}_I]=\mathbf{g}$
+(this is the unbiasedness claim from lecture) and that
+$\mathbb{E}\left[\|\mathbf{g}_I-\mathbf{g}\|^2\right]=\sigma^2$.
+
+\textbf{Answer.}
+Since $I$ is drawn uniformly from $\{1,\dots,n\}$,
+$P(I=i)=\tfrac{1}{n}$ for each $i$.
+
+\textbf{Unbiasedness.} By definition of expectation,
+\[
+\mathbb{E}[\mathbf{g}_I]
+=
+\sum_{i=1}^{n}P(I=i)\,\mathbf{g}_i
+=
+\sum_{i=1}^{n}\frac{1}{n}\mathbf{g}_i
+=
+\frac{1}{n}\sum_{i=1}^{n}\mathbf{g}_i.
+\]
+
+This is exactly the definition of the full gradient $\mathbf{g}$.
+Therefore,
+\[
+\boxed{
+\mathbb{E}[\mathbf{g}_I]=\mathbf{g}
+}.
+\]
+
+\textbf{Noise.} Let $d_i=\|\mathbf{g}_i-\mathbf{g}\|^2$, a fixed
+scalar for each $i$ (since $\mathbf{g}_i$ and $\mathbf{g}$ are both
+fixed once $\mathbf{w}$ and the data are fixed). Then
+$\|\mathbf{g}_I-\mathbf{g}\|^2$ is a random variable equal to $d_i$
+whenever $I=i$, so by the same expectation formula,
+\[
+\mathbb{E}\left[\|\mathbf{g}_I-\mathbf{g}\|^2\right]
+=
+\sum_{i=1}^{n}P(I=i)\,d_i
+=
+\sum_{i=1}^{n}\frac{1}{n}\|\mathbf{g}_i-\mathbf{g}\|^2
+=
+\frac{1}{n}\sum_{i=1}^{n}\|\mathbf{g}_i-\mathbf{g}\|^2.
+\]
+
+This is exactly the definition of $\sigma^2$. Therefore,
+\[
+\boxed{
+\mathbb{E}\left[\|\mathbf{g}_I-\mathbf{g}\|^2\right]=\sigma^2
+}.
+\]
+
+\subsection*{4.2}
+\textbf{Question.}
+A mini-batch. Now draw $B$ indices $I_1,\dots,I_B$ independently,
+each uniform on $\{1,\dots,n\}$ (so an index may repeat), and use the
+averaged gradient
+$\hat{\mathbf{g}}_B=\frac{1}{B}\sum_{b=1}^{B}\mathbf{g}_{I_b}$. Show
+that $\mathbb{E}[\hat{\mathbf{g}}_B]=\mathbf{g}$ and
+\[
+\mathbb{E}\left[\|\hat{\mathbf{g}}_B-\mathbf{g}\|^2\right]=\frac{\sigma^2}{B}.
+\]
+
+\textbf{Answer.}
+\textbf{Unbiasedness.} By linearity of expectation,
+\[
+\mathbb{E}[\hat{\mathbf{g}}_B]
+=
+\mathbb{E}\left[\frac{1}{B}\sum_{b=1}^{B}\mathbf{g}_{I_b}\right]
+=
+\frac{1}{B}\sum_{b=1}^{B}\mathbb{E}[\mathbf{g}_{I_b}].
+\]
+
+Each $I_b$ is, individually, uniform on $\{1,\dots,n\}$ — the exact
+same setup as $I$ in Part 4.1 — so $\mathbb{E}[\mathbf{g}_{I_b}]=\mathbf{g}$
+for every $b$. Therefore,
+\[
+\mathbb{E}[\hat{\mathbf{g}}_B]
+=
+\frac{1}{B}\sum_{b=1}^{B}\mathbf{g}
+=
+\frac{1}{B}(B\mathbf{g})
+=
+\boxed{\mathbf{g}}.
+\]
+
+\textbf{Noise reduction.} Following the hint, write
+\[
+\hat{\mathbf{g}}_B-\mathbf{g}
+=
+\frac{1}{B}\sum_{b=1}^{B}(\mathbf{g}_{I_b}-\mathbf{g}).
+\]
+
+Squaring and expanding the norm of this sum of $B$ vectors splits it
+into diagonal terms (each vector dotted with itself) and cross terms
+(distinct vectors dotted with each other):
+\[
+\|\hat{\mathbf{g}}_B-\mathbf{g}\|^2
+=
+\frac{1}{B^2}
+\left[
+\sum_{b=1}^{B}\|\mathbf{g}_{I_b}-\mathbf{g}\|^2
++
+\sum_{b\neq c}(\mathbf{g}_{I_b}-\mathbf{g})\cdot(\mathbf{g}_{I_c}-\mathbf{g})
+\right].
+\]
+
+Taking $\mathbb{E}[\cdot]$ of both sides,
+\[
+\mathbb{E}\left[\|\hat{\mathbf{g}}_B-\mathbf{g}\|^2\right]
+=
+\frac{1}{B^2}
+\left[
+\sum_{b=1}^{B}\mathbb{E}\left[\|\mathbf{g}_{I_b}-\mathbf{g}\|^2\right]
++
+\sum_{b\neq c}\mathbb{E}\left[(\mathbf{g}_{I_b}-\mathbf{g})\cdot(\mathbf{g}_{I_c}-\mathbf{g})\right]
+\right].
+\]
+
+\emph{Diagonal terms.} Each $\mathbb{E}[\|\mathbf{g}_{I_b}-\mathbf{g}\|^2]=\sigma^2$,
+exactly the Part 4.1 result applied to draw $b$. Summing the $B$ such
+terms gives $B\sigma^2$.
+
+\emph{Cross terms.} For $b\neq c$, $I_b$ and $I_c$ are independent
+draws, so the expectation of the dot product factors:
+\[
+\mathbb{E}\left[(\mathbf{g}_{I_b}-\mathbf{g})\cdot(\mathbf{g}_{I_c}-\mathbf{g})\right]
+=
+\mathbb{E}[\mathbf{g}_{I_b}-\mathbf{g}]\cdot\mathbb{E}[\mathbf{g}_{I_c}-\mathbf{g}].
+\]
+
+By linearity of expectation and $\mathbb{E}[\mathbf{g}_{I_b}]=\mathbf{g}$
+(Part 4.1), $\mathbb{E}[\mathbf{g}_{I_b}-\mathbf{g}]=\mathbf{g}-\mathbf{g}=\mathbf{0}$,
+and likewise for $I_c$. So every cross term is $\mathbf{0}\cdot\mathbf{0}=0$,
+and all cross terms vanish.
+
+\emph{Combining.}
+\[
+\mathbb{E}\left[\|\hat{\mathbf{g}}_B-\mathbf{g}\|^2\right]
+=
+\frac{1}{B^2}\left[B\sigma^2+0\right]
+=
+\boxed{\frac{\sigma^2}{B}}.
+\]
+
+This is the noise-reduction result: averaging $B$ independent
+example-gradients shrinks the gradient noise by a factor of $B$
+relative to single-example SGD.
+
+\section*{Problem 5: Linear Regression --- Closed Form, GD, SGD}
+
+\subsection*{5.1}
+\textbf{Question.}
+Closed form. Report the training risk $\hat{R}(\mathbf{w}_{LS})$, the
+training risk of the all-zeros vector, and the risk of
+$\mathbf{w}_{LS}$ on the freshly drawn test set. Comment on the
+train--test gap, and on how the training risk compares to the noise
+floor $\mathrm{Var}[\varepsilon]/2=0.125$.
+
+\textbf{Answer.}
+\begin{align*}
+\hat{R}(\mathbf{w}_{LS})\ (\text{train}) &= 0.1175\\
+\hat{R}(\mathbf{0})\ (\text{train}) &= 37.6633\\
+\hat{R}(\mathbf{w}_{LS})\ (\text{test}) &= 0.1394
+\end{align*}
+
+The train--test gap is $0.1394-0.1175\approx 0.0219$: the closed-form
+solution fits the training set slightly better than it generalizes,
+as expected of any fitted model evaluated on unseen data.
+
+Comparing to the noise floor $\mathrm{Var}[\varepsilon]/2=0.125$: the
+\emph{training} risk ($0.1175$) lands \emph{below} the noise floor,
+while the \emph{test} risk ($0.1394$) lands \emph{above} it. This
+makes sense because $\mathbf{w}_{LS}$ is fit by minimizing the
+training risk directly, so with $d=100$ parameters and $n=1000$
+training points, the closed-form solution has enough capacity to fit
+part of the training noise $\varepsilon_i$ itself, pushing the
+training risk below the irreducible noise floor. On fresh test data,
+that fitted noise no longer helps -- the model can only exploit the
+true signal $\langle\mathbf{w}^*,\mathbf{x}\rangle$, so the test risk
+sits at (and here, slightly above, due to finite-sample fluctuation)
+the irreducible noise floor.
+
+\subsection*{5.2}
+\textbf{Question.}
+Gradient descent. Run 20 iterations from $\mathbf{w}=\mathbf{0}$ with
+step sizes $\eta\in\{0.005,0.5,1.3\}$. Plot all three risk curves on
+one log-scale figure, report the final risk for each, and explain the
+three regimes.
+
+\textbf{Answer.}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{code/gd_curves.pdf}
+\caption{Gradient descent empirical risk vs. iteration, for
+$\eta\in\{0.005,0.5,1.3\}$ (log scale).}
+\end{figure}
+
+\begin{align*}
+\eta=0.005:&\quad \text{final } \hat{R}(\mathbf{w}) \approx 30.73\\
+\eta=0.5:&\quad \text{final } \hat{R}(\mathbf{w}) \approx 0.1175\\
+\eta=1.3:&\quad \text{final } \hat{R}(\mathbf{w}) \approx 384.81
+\end{align*}
+
+These three runs show the three step-size regimes from lecture:
+
+\begin{itemize}
+\item $\eta=0.005$ is \textbf{too small}: after 20 steps the risk has
+barely moved off its starting value ($37.66$ at $\mathbf{w}=\mathbf{0}$),
+since each step only takes a tiny fraction of the needed distance
+toward the minimizer.
+\item $\eta=0.5$ is \textbf{well-tuned}: the risk decreases smoothly
+and reaches $0.1175$, matching the closed-form optimum
+$\hat{R}(\mathbf{w}_{LS})=0.1175$ to within $10^{-5}$ -- gradient
+descent has essentially converged in just 20 iterations.
+\item $\eta=1.3$ is \textbf{too large}: the step overshoots the
+minimizer so severely that each update increases the risk rather than
+decreasing it, and the iterates diverge.
+\end{itemize}
+
+$\eta=0.5$ gets closest to the closed-form optimum, landing within
+$\approx 10^{-5}$ of $\hat{R}(\mathbf{w}_{LS})$.
+
+\subsection*{5.3}
+\textbf{Question.}
+SGD. Run 1000 iterations from $\mathbf{w}=\mathbf{0}$ with
+$\eta\in\{0.001,0.01,0.02\}$; plot the three curves, report the final
+risks, and compare against GD.
+
+\textbf{Answer.}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{code/sgd_curves.pdf}
+\caption{SGD empirical risk vs. iteration, for
+$\eta\in\{0.001,0.01,0.02\}$ (log scale).}
+\end{figure}
+
+\begin{align*}
+\eta=0.001:&\quad \text{final } \hat{R}(\mathbf{w}) \approx 5.89\\
+\eta=0.01:&\quad \text{final } \hat{R}(\mathbf{w}) \approx 0.238\\
+\eta=0.02:&\quad \text{final } \hat{R}(\mathbf{w}) \approx 94.36
+\end{align*}
+
+As with GD, the three step sizes show the same too-small /
+well-tuned / too-large pattern: $\eta=0.001$ converges too slowly to
+get close to the optimum in 1000 steps, $\eta=0.01$ gets closest, and
+$\eta=0.02$ diverges.
+
+\textbf{Comparison to GD.}
+\begin{itemize}
+\item \emph{Gradient evaluations per step.} GD computes the gradient
+of all $n=1000$ examples at every step (a full gradient). SGD computes
+the gradient of a single, randomly drawn example at every step -- a
+factor of $n$ cheaper per step.
+\item \emph{Total passes over the data.} GD's run used 20 iterations
+$\times\,n=1000$ per-example gradients $=20{,}000$ gradient
+evaluations, i.e.\ 20 full passes over the training set. SGD's run
+used 1000 iterations $\times\,1$ per-example gradient $=1000$
+evaluations, i.e.\ only 1 pass over the training set (an order of
+magnitude fewer total gradient evaluations than GD).
+\item \emph{Shape of the curves.} GD's curve is smooth and
+monotonically decreasing (for a suitable $\eta$), since it uses the
+exact full gradient at every step. SGD's curve is jagged because each
+step uses only a single example's gradient $\mathbf{g}_I$, an
+unbiased but noisy estimate of the full gradient with noise
+$\sigma^2$ (Problem 4.1) -- individual steps can temporarily increase
+the full-batch risk even while the overall trend decreases.
+\item \emph{Which method reached the lower objective.} GD ($\eta=0.5$)
+reached $0.1175$, essentially the closed-form optimum, while SGD's
+best run ($\eta=0.01$) only reached $0.238$. However, this comparison
+is not apples-to-apples: GD was given 20 full passes over the data
+here, while SGD was given only 1. GD's advantage in this particular
+experiment is partly explained by simply being allotted far more total
+gradient computation, not solely by full-batch gradients being
+categorically better per unit of computation.
+\end{itemize}
+
+\end{document}
