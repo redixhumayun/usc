@@ -1,0 +1,296 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+
+\title{CSML_HW2}
+\author{zhumayun}
+\date{September 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem 1: logistic regression and the ML pipeline}
+
+\subsection{1.2 Train it}
+
+\subsubsection*{(b) Results on min-max scaled features}
+
+Full-batch gradient descent, $\eta = 0.5$, $2000$ iterations, $w_0 = 0$:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Final training loss & $0.0755$ \\
+Training error rate & $0.0205$ \\
+Validation error rate & $0.0619$ \\
+$\|w\|_2$ (bias excluded) & $11.223$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{(c) Why fitting the scaler on all the data would be cheating}
+
+The min-max scaler is fit using only the training set's per-feature minimum and
+maximum; the same map is then applied to the validation and test sets. Fitting
+those min/max values on all $569$ tumors instead would leak information: the
+scaler's min and max for a feature are summary statistics that can be set by
+whichever tumors happen to hold the extreme values, including validation or
+test tumors. Those numbers then determine the scale of every \emph{training}
+feature, so the trained weights are shaped, indirectly, by where the
+validation/test tumors fall --- even though the weights never see their
+labels or features directly.
+
+This breaks the guarantee that validation/test error estimates performance on
+data the training process never touched (Discussion 03). A low validation or
+test error under this scheme would no longer be trustworthy evidence of
+generalization: part of it could be explained by the leak itself rather than
+by the model actually performing well on unseen data.
+
+\subsection{1.3 Break it}
+
+\subsubsection*{(a) Training on raw, unscaled features}
+
+Identical training ($\eta = 0.5$, $2000$ iterations, $w_0 = 0$) on the raw
+features:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Final training loss & $1517.2732$ \\
+Validation error rate & $0.0885$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\linewidth]{logistic_loss_curves.pdf}
+\caption{Training loss (log scale) for min-max scaled vs.\ raw features.}
+\end{figure}
+
+\subsubsection*{(b) What went wrong}
+
+Each gradient entry is
+\[
+\frac{\partial \hat{\mathcal{R}}}{\partial w_k}
+= \frac{1}{n}\sum_{i=1}^{n} \bigl(\sigma(z_i) - y_i\bigr)\, x_{i,k}.
+\]
+The error $\sigma(z_i) - y_i$ always lies in $[-1, 1]$, but it is multiplied
+by the raw feature value $x_{i,k}$. Some raw features are about $2000\times$
+larger than others, so the loss is extremely steep along the weights of those
+large-scale features and comparatively flat along the others. A step size of
+$\eta = 0.5$ was appropriate for features in $[0, 1]$, but along the steep
+directions the update $w \leftarrow w - \eta \nabla \hat{\mathcal{R}}(w)$
+becomes enormous: each step overshoots the minimum, landing further away
+rather than closer. The weights therefore oscillate instead of converging, and
+many training examples end up with large-magnitude scores of the wrong sign,
+which the logistic loss penalizes heavily. This is visible in the loss curve:
+it jumps from $\log 2 \approx 0.69$ to about $2.7 \times 10^4$ after a single
+step and swings erratically thereafter, ending at $1517$. Because the features
+have very different scales, no single $\eta$ suits all weights at once; min-max
+scaling puts every feature on a comparable scale so that $\eta = 0.5$ works.
+
+\section{Problem 2: $\ell_2$ regularization}
+
+\subsection{2.1 Implement and sweep}
+
+Sweep over $\lambda$ on the min-max scaled features ($\eta = 0.5$, $2000$
+iterations, $w_0 = 0$, bias unpenalized):
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\lambda$ & objective & loss & train err & val err & $\|w\|_2$ \\
+\midrule
+$0$ & $0.0755$ & $0.0755$ & $0.0205$ & $0.0619$ & $11.223$ \\
+$10^{-4}$ & $0.0833$ & $0.0775$ & $0.0205$ & $0.0531$ & $10.818$ \\
+$10^{-3}$ & $0.1300$ & $0.0950$ & $0.0293$ & $0.0442$ & $8.373$ \\
+$3\cdot 10^{-3}$ & $0.1827$ & $0.1252$ & $0.0323$ & $0.0442$ & $6.195$ \\
+$10^{-2}$ & $0.2683$ & $0.1856$ & $0.0469$ & $0.0442$ & $4.066$ \\
+$3\cdot 10^{-2}$ & $0.3694$ & $0.2697$ & $0.0616$ & $0.0619$ & $2.578$ \\
+$10^{-1}$ & $0.4907$ & $0.3944$ & $0.1056$ & $0.1062$ & $1.388$ \\
+$1$ & $0.6370$ & $0.6082$ & $0.3842$ & $0.3186$ & $0.240$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\linewidth]{reg_errors.pdf}
+\caption{Training and validation error against $\lambda$ for $\ell_2$ and $\ell_1$.
+(Produced by the script after both sweeps have run.)}
+\end{figure}
+
+\subsection{2.2 Read the sweep}
+
+\subsubsection*{(a) The gradient of the regularized objective}
+
+With the bias folded in as the last coordinate of $w$, let $\tilde{w}$ denote
+$w$ with that coordinate replaced by $0$. Then
+\[
+\nabla \hat{\mathcal{R}}_\lambda(w)
+= \underbrace{\frac{1}{n} X^\top \bigl(\sigma(Xw) - y\bigr)}_{\text{Lecture 02's logistic gradient}}
++\; \lambda \tilde{w}.
+\]
+Coordinatewise, this is
+\[
+\frac{\partial \hat{\mathcal{R}}_\lambda}{\partial w_k}
+= \frac{1}{n}\sum_{i=1}^{n}\bigl(\sigma(w^\top x_i) - y_i\bigr) x_{i,k} + \lambda w_k
+\quad (k \neq \text{bias}),
+\qquad
+\frac{\partial \hat{\mathcal{R}}_\lambda}{\partial b}
+= \frac{1}{n}\sum_{i=1}^{n}\bigl(\sigma(w^\top x_i) - y_i\bigr),
+\]
+since the bias does not appear in the penalty $\frac{\lambda}{2}\sum_{j \neq \text{bias}} w_j^2$,
+so its contribution to that partial derivative is $0$.
+
+\subsubsection*{(b) Choosing $\lambda$, and the shape of the validation curve}
+
+Three values tie for the lowest validation error, $0.0442$: $\lambda = 10^{-3}$,
+$3\cdot 10^{-3}$ and $10^{-2}$. On $113$ validation points that error is exactly
+$5$ misclassified tumors in each case, and one tumor is worth about $0.9$
+percentage points, so the tie carries little information. I break it in favour
+of the most constrained model and pick $\lambda = 10^{-2}$: it achieves the
+same validation error with the smallest weights ($\|w\|_2 = 4.07$ versus
+$8.37$ at $\lambda = 10^{-3}$), so it has the least freedom left to overfit.
+
+The validation error traces a U as $\lambda$ grows, which is Lecture 03's
+bias--variance tradeoff. At $\lambda = 0$ the weights are unconstrained, so the
+fit adapts to quirks specific to these $341$ training tumors: training error is
+low ($0.0205$) but validation error is three times larger ($0.0619$), and that
+gap is the variance. Increasing $\lambda$ shrinks the weights and removes that
+sample-specific fitting, so validation error falls even though training error
+rises. Past $\lambda \approx 10^{-2}$ the penalty starts suppressing genuine
+signal rather than noise: bias grows faster than variance shrinks, and both
+errors degrade together --- at $\lambda = 1$ the weights are crushed to
+$\|w\|_2 = 0.24$ and training and validation error are $0.3842$ and $0.3186$,
+bad everywhere with no gap between them, which is the signature of high bias.
+
+\section{Problem 3: $\ell_1$ regularization}
+
+\subsection{3.1 Implement and sweep}
+
+Proximal gradient descent (ISTA) on the min-max scaled features, same $\eta$,
+iteration count and $\lambda$ grid as Problem 2, bias unpenalized:
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\lambda$ & loss & train err & val err & $\|w\|_2$ & \# nonzero \\
+\midrule
+$0$ & $0.0755$ & $0.0205$ & $0.0619$ & $11.223$ & $30$ \\
+$10^{-4}$ & $0.0765$ & $0.0205$ & $0.0531$ & $10.999$ & $30$ \\
+$10^{-3}$ & $0.0872$ & $0.0235$ & $0.0442$ & $9.468$ & $26$ \\
+$3\cdot 10^{-3}$ & $0.1090$ & $0.0352$ & $0.0354$ & $8.299$ & $14$ \\
+$10^{-2}$ & $0.1687$ & $0.0440$ & $0.0531$ & $6.789$ & $7$ \\
+$3\cdot 10^{-2}$ & $0.2967$ & $0.0704$ & $0.0531$ & $5.189$ & $3$ \\
+$10^{-1}$ & $0.6688$ & $0.3900$ & $0.3274$ & $0.000$ & $0$ \\
+$1$ & $0.6688$ & $0.3900$ & $0.3274$ & $0.000$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\linewidth]{sparsity.pdf}
+\caption{Number of nonzero weights (of 30) against $\lambda$ for $\ell_1$ and $\ell_2$.}
+\end{figure}
+
+\subsection{3.2 Read the sweep}
+
+\subsubsection*{(a) Exact zeros under ridge versus Lasso at $\lambda = 10^{-2}$}
+
+At $\lambda = 10^{-2}$, ridge sets \textbf{0} of the $30$ weights exactly to
+zero, while Lasso sets \textbf{23} of them exactly to zero (only $7$ remain
+nonzero).
+
+Ridge's update shrinks each weight multiplicatively,
+$w \leftarrow w(1 - \eta\lambda) - \eta \nabla \hat{\mathcal{R}}(w)$, so the
+penalty's pull is proportional to $w$ itself and vanishes as $w \to 0$, leaving
+weights small but never exactly zero; Lasso's proximal step instead subtracts a
+fixed amount $\eta\lambda$ and clamps at zero,
+$w_j \leftarrow \operatorname{sign}(v_j)\max(|v_j| - \eta\lambda, 0)$, so any
+coordinate whose gradient step leaves it within $\eta\lambda$ of the origin is
+set to exactly zero.
+
+\subsubsection*{(b) Surviving features}
+
+At $\lambda = 10^{-2}$ seven features survive:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Feature & weight \\
+\midrule
+mean concavity & $+0.08$ \\
+mean concave points & $+2.04$ \\
+worst radius & $+2.76$ \\
+worst texture & $+1.03$ \\
+worst perimeter & $+2.32$ \\
+worst area & $+0.37$ \\
+worst concave points & $+5.26$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $\lambda = 3\cdot 10^{-2}$ only three survive: worst radius ($+1.08$),
+worst perimeter ($+0.25$) and worst concave points ($+5.07$).
+
+The survivors are plausible. Six of the seven fall into two groups --- nucleus
+size (radius, perimeter, area) and boundary irregularity (concavity, concave
+points) --- and enlarged, irregularly shaped nuclei are exactly the
+characteristics associated with malignancy. The seventh, worst texture,
+measures the variation in gray-scale values within a nucleus, i.e.\ how
+uneven its interior appears, which is also a reasonable indicator. Every
+surviving weight is positive, which is consistent with larger, more irregular
+and more mottled nuclei pushing the score toward the malignant class. It is also notable that almost all
+survivors are ``worst'' features (the mean of the three most extreme nuclei)
+and none are ``SE'' features: a tumor is suspicious if it contains some
+clearly abnormal nuclei, which an average over all nuclei can wash out.
+Finally, radius, perimeter and area measure essentially the same underlying
+quantity, and $\ell_1$ tends to keep one representative of a correlated group
+rather than paying the penalty for all of them --- at $\lambda = 3 \cdot
+10^{-2}$ worst area is dropped while worst radius and worst perimeter remain.
+
+\subsubsection*{(c) Sparsest model within one percentage point of the best}
+
+The lowest validation error across both sweeps is $0.0354$, attained by Lasso
+at $\lambda = 3\cdot 10^{-3}$, so the acceptance window is
+$\text{val err} \le 0.0454$. Two models fall inside it: Lasso at
+$\lambda = 10^{-3}$ ($0.0442$, $26$ nonzero weights) and Lasso at
+$\lambda = 3\cdot 10^{-3}$ ($0.0354$, $14$ nonzero weights); every ridge model
+uses all $30$ features. The sparsest qualifying model is therefore Lasso at
+$\lambda = 3\cdot 10^{-3}$, which uses \textbf{14} of the $30$ features and is
+also the more accurate of the two.
+
+The next sparsest models sit just outside the window: $\lambda = 10^{-2}$
+reaches $0.0531$ with only $7$ features, which is $0.0177$ above the best ---
+a difference of exactly $2$ misclassified tumors out of $113$. A slightly
+wider tolerance would therefore have selected a substantially sparser model.
+
+\subsection*{Final test evaluation (printed once, at the end of the run)}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model & val err & test err \\
+\midrule
+unregularized & $0.0619$ & $0.0435$ \\
+$\ell_2$, $\lambda = 10^{-3}$ & $0.0442$ & $0.0348$ \\
+$\ell_1$, $\lambda = 3\cdot 10^{-3}$ & $0.0354$ & $0.0348$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both regularized models beat the unregularized one on the held-out test set,
+and the two selected models tie there at $0.0348$ (four misclassified tumors
+out of $115$), with the $\ell_1$ model using only $14$ of the $30$ features.
+
+\end{document}

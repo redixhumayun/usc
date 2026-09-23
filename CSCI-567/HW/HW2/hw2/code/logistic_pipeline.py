@@ -39,30 +39,38 @@ def load_and_split(path):
 # Problem 1: logistic regression and the ML pipeline
 # ============================================================
 
-def min_max_scale(X_train, *others):
+def min_max_scale(X_train: np.ndarray, *others):
     """Min-max scale each feature to [0,1] using the TRAINING set's min/max,
     then apply the same affine map to every other array passed in.
     If a feature is constant on the training set, leave it unscaled (divide
     by 1 instead of 0). Return (scaled X_train, scaled others...).
     """
-    # TODO: implement
-    raise NotImplementedError
+    mins = X_train.min(axis=0)
+    ranges = X_train.max(axis=0) - mins
+    ranges = np.where(ranges == 0, 1.0, ranges)
+
+    def scale(X):
+        return (X - mins) / ranges
+
+    return (scale(X_train), *[scale(X) for X in others])
 
 
-def add_bias(X):
+def add_bias(X: np.ndarray):
     """Return X with a constant-1 column appended as the LAST column (the bias
     fold-in from Lecture 02), so the bias is always the last coordinate of w.
     Every penalty below must skip that coordinate. Call this AFTER scaling."""
-    # TODO: implement
-    raise NotImplementedError
+    (n, _) = X.shape
+    ones = np.ones((n, 1))
+    return np.hstack([X, ones])
 
 
 def sigmoid(z):
     """Numerically safe sigmoid. Never compute np.exp of a large positive
     number: use 1/(1+e^{-z}) where z >= 0 and e^{z}/(1+e^{z}) where z < 0.
     """
-    # TODO: implement
-    raise NotImplementedError
+    z = np.asarray(z, dtype=float)
+    e = np.exp(-np.abs(z))
+    return np.where(z >= 0, 1.0 / (1.0 + e), e / (1.0 + e))
 
 
 def logistic_loss(w, X, y):
@@ -71,31 +79,35 @@ def logistic_loss(w, X, y):
     Compute it stably via log(1+e^{a}) = max(a,0) + log1p(e^{-|a|}),
     where a = -z for y=1 and a = z for y=0, z = Xw.
     """
-    # TODO: implement
-    raise NotImplementedError
+    z = X @ w                                  # one score per example
+    a = np.where(y == 1, -z, z)                # a = -z for malignant, z for benign
+    per_example = np.maximum(a, 0) + np.log1p(np.exp(-np.abs(a)))   # log(1+e^a), stably
+    return np.mean(per_example)
 
 
 def gradient(w, X, y):
     """(1/n) X^T (sigmoid(Xw) - y)  -- derived in Lecture 02."""
-    # TODO: implement
-    raise NotImplementedError
+    errors = sigmoid(X @ w) - y                # probability error per tumor, shape (n,)
+    return X.T @ errors / len(y)               # one entry per weight, shape (d,)
 
 
 def train_gd(X, y, eta, iters):
     """Full-batch GD from w = 0. Return (w, loss history of length iters+1)."""
-    # TODO: implement
-    raise NotImplementedError
+    w = np.zeros(X.shape[1])                   # one weight per column (features + bias)
+    history = [logistic_loss(w, X, y)]         # loss before any step
+    for _ in range(iters):
+        w = w - eta * gradient(w, X, y)        # step downhill
+        history.append(logistic_loss(w, X, y)) # loss after this step
+    return w, np.array(history)
 
 
 def predict_labels(w, X, threshold=0.5):
     """Predict 1 where sigmoid(Xw) >= threshold, else 0."""
-    # TODO: implement
-    raise NotImplementedError
+    return (sigmoid(X @ w) >= threshold).astype(float)   # True/False -> 1.0/0.0
 
 
 def error_rate(yhat, y):
-    # TODO: implement
-    raise NotImplementedError
+    return np.mean(yhat != y)                  # fraction of tumors predicted wrong
 
 
 # ============================================================
@@ -104,20 +116,21 @@ def error_rate(yhat, y):
 
 def l2_objective(w, X, y, lam):
     """logistic_loss(w) + (lam/2) * sum_{j != bias} w_j^2."""
-    # TODO: implement
-    raise NotImplementedError
+    return logistic_loss(w, X, y) + (lam/2) * np.sum(w[:-1] ** 2)
 
 
 def l2_gradient(w, X, y, lam):
     """Gradient of l2_objective. Do NOT penalize the bias coordinate."""
-    # TODO: implement
-    raise NotImplementedError
+    w_pen = np.hstack([w[:-1], [0.0]])         # w with the bias entry replaced by 0
+    return gradient(w, X, y) + lam * w_pen
 
 
 def train_gd_l2(X, y, lam, eta, iters):
     """Full-batch GD on l2_objective from w = 0. Return w."""
-    # TODO: implement
-    raise NotImplementedError
+    w = np.zeros(X.shape[1])
+    for _ in range(iters):
+        w = w - eta * l2_gradient(w, X, y, lam)
+    return w
 
 
 # ============================================================
@@ -127,7 +140,7 @@ def train_gd_l2(X, y, lam, eta, iters):
 def soft_threshold(v, tau):
     """Elementwise: sign(v) * max(|v| - tau, 0)."""
     # TODO: implement
-    raise NotImplementedError
+    return np.sign(v) * np.maximum(np.abs(v) - tau, 0.0)
 
 
 def train_ista_l1(X, y, lam, eta, iters):
@@ -135,8 +148,12 @@ def train_ista_l1(X, y, lam, eta, iters):
         v <- w - eta * gradient(w)          (plain gradient step on the loss)
         w <- soft_threshold(v, eta * lam)   (except the bias, which keeps v[-1])
     from w = 0. Return w."""
-    # TODO: implement
-    raise NotImplementedError
+    w = np.zeros(X.shape[1])
+    for _ in range(iters):
+        v = w - eta * gradient(w, X, y)
+        w = soft_threshold(v, eta * lam)
+        w[-1] = v[-1]
+    return w
 
 
 # ============================================================
