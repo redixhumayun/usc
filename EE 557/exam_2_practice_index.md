@@ -30,7 +30,7 @@ Paths are relative to the `EE 557` folder. Almost every file has its solution em
 | `Exam 1/EE557F25_Midterm1Sol.pdf` | Q3 Part A Perceptron (8) | ✅ done |
 | `Exam 1/EE557F25_Midterm1Sol.pdf` | Q3 Part B 1-bit / global-history / combined predictor, 3 branches (12) | ✅ done |
 | `HW/Past Homeworks/HWK1_F25_sol.pdf` | Q3 TAGE | ✅ identical to HW1 F26 Problem 1 |
-| `HW/Past Homeworks/HWK1_F25_sol.pdf` | P2 Branch execution statistics (book 3.19) | partially seen (branch statistics) |
+| `HW/Past Homeworks/HWK1_F25_sol.pdf` | P2 Branch execution statistics (book 3.19) | ✅ done (branch statistics) |
 | `EE557 - solutions/Midterm1-Sol.pdf` | Q2 Branch analysis — hint-bit static prediction, penalty + EPI (20) | ✅ done (branch statistics) |
 | `EE557 - solutions/Midterm1-Sol.pdf` | Q4 Perceptron predictor (20) | new |
 | `Exam 2/MTS24.pdf` | Q6 Branch prediction — TAGE, different values (20) | new |

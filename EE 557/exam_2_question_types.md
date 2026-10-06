@@ -28,3 +28,14 @@ PDF page = page where the question starts. "=" means the same question appears i
 | **ROB sizing** | "minimum ROB size", N-wide, FU latencies / miss rates | `Exam 1/midterm1_sol.pdf` Q4 p.12 · `Exam 2/MTS24.pdf` Q5 p.13 |
 | **Design what-if** | processor parameters (RS, ROB, depth) | `Exam 2/MTS24.pdf` Q3 p.7 |
 | **RAT concept** | register alias table states | `HW/Past Homeworks/Extra_HW.pdf` P3 p.3 |
+
+# Rules this semester (override past keys)
+
+| Rule | Value |
+|---|---|
+| **Store → cache** (TA rule) | cache = max(store exec complete + 1, **previous instr retire + 1**); store retire = cache + 1. Past keys often use same-cycle — don't copy that |
+| **Stores** | no CDB; S.D-A gets no ROB entry (one ROB entry per store); completed store waits in the store queue, not at issue |
+| **Dependent issue** (Tomasulo / spec. Tomasulo) | issue = producer CDB + 1 |
+| **Speculative scheduling** | consumer exec start = producer CDB cycle (= exec complete + 1; load: cache + 1); issue = exec start − 2 |
+| **Freed ROB entry** | use what the problem states; if silent, state an assumption (HW1 P4: same cycle; `midterm1_sol` Q5 key: next cycle) |
+| **Defaults if unstated** | 1 dispatch/cycle (unless superscalar) · 1 issue per queue per cycle (int / mem / FP) · 1 CDB · 1 retire/cycle · FP unit pipelined · int, AGU, cache = 1 cycle |
