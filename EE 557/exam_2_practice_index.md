@@ -14,7 +14,7 @@ Paths are relative to the `EE 557` folder. Almost every file has its solution em
 | `Exam 1/midterm1_sol.pdf` | Q5 Tomasulo w/ speculative execution + HW limitation (20 pts) | 🔶 key reviewed; not solved independently |
 | `Exam 1/EE557F25_Midterm1Sol.pdf` | Q5 Tomasulo with branch misprediction (20) | new |
 | `Exam 2/MTS24.pdf` | Q3 Tomasulo (10), Q5 Tomasulo (16) | new |
-| `Exam 2/MTSS24.pdf` | Q3 Tomasulo w/ ROB (10) | new |
+| `Exam 2/MTSS24.pdf` | Q3 Tomasulo w/ ROB (10) | ✅ same code as MT1 practice Q5 (done) |
 | `EE557 - solutions/Midterm1-Sol.pdf` | Q5 Tomasulo, no speculation (20) | new |
 | `EE557 - solutions/HWK1F23Sol.pdf` | P6 Tomasulo (20) | new |
 | `EE557 - solutions/EE557-HWK2.2F23-sol.pdf` | P1 Branch misprediction w/ Tomasulo (30), P2 Tomasulo (20) | new |
