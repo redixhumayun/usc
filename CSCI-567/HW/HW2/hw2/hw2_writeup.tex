@@ -4,8 +4,8 @@
 \usepackage{amsmath, amssymb}
 \usepackage{booktabs}
 
-\title{CSML_HW2}
-\author{zhumayun}
+\title{CSML HW2}
+\author{Aditeya Prajapati,Zaid Humanyun}
 \date{September 2026}
 
 \begin{document}
@@ -42,7 +42,7 @@ scaler's min and max for a feature are summary statistics that can be set by
 whichever tumors happen to hold the extreme values, including validation or
 test tumors. Those numbers then determine the scale of every \emph{training}
 feature, so the trained weights are shaped, indirectly, by where the
-validation/test tumors fall --- even though the weights never see their
+validation/test tumors fall even though the weights never see their
 labels or features directly.
 
 This breaks the guarantee that validation/test error estimates performance on
@@ -292,5 +292,409 @@ $\ell_1$, $\lambda = 3\cdot 10^{-3}$ & $0.0354$ & $0.0348$ \\
 Both regularized models beat the unregularized one on the held-out test set,
 and the two selected models tie there at $0.0348$ (four misclassified tumors
 out of $115$), with the $\ell_1$ model using only $14$ of the $30$ features.
+
+
+
+\section{Problem 4: Kernel Logistic Regression as a Learned Nearest-Neighbour Classifier}
+
+% ============================================================
+\subsection{4.1}
+
+\textbf{Question:} Implement kernel logistic regression, k-NN, and the
+kernel-weighted vote, and report the validation errors on the balanced rings.
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+The validation errors for k-NN are:
+
+\begin{center}
+\begin{tabular}{@{}rr@{}}
+\toprule
+$k$ & Validation error \\
+\midrule
+1  & 0.060 \\
+5  & 0.056 \\
+15 & 0.062 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The validation errors for the weighted vote and kernel logistic regression are:
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$\gamma$ & Weighted vote & Kernel logistic \\
+\midrule
+0.1  & 0.496 & 0.058 \\
+0.3  & 0.310 & 0.048 \\
+1    & 0.080 & 0.044 \\
+3    & 0.056 & 0.048 \\
+10   & 0.046 & 0.056 \\
+100  & 0.058 & 0.060 \\
+1000 & 0.060 & 0.130 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The best k-NN result is $0.056$ at $k=5$. The weighted vote reaches
+$0.046$ at $\gamma=10$, and kernel logistic regression reaches $0.044$
+at $\gamma=1$.
+
+% ============================================================
+\subsection{4.2: The connection}
+
+\subsubsection*{(a)}
+
+\textbf{Question:} Starting from $\nabla J(\alpha)=0$, show that
+\[
+\alpha_i=\frac{y_i-p_i}{n\lambda}.
+\]
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+We are given
+\[
+\nabla J(\alpha)
+=
+K\left[
+\frac{1}{n}(\sigma(K\alpha)-y)+\lambda\alpha
+\right].
+\]
+
+At the minimum, $\nabla J(\alpha)=0$. Let
+\[
+p=\sigma(K\alpha).
+\]
+Since $K$ is invertible,
+\[
+\frac{1}{n}(p-y)+\lambda\alpha=0.
+\]
+
+Rearranging,
+\[
+\lambda\alpha=\frac{y-p}{n},
+\]
+and therefore
+\[
+\boxed{
+\alpha_i=\frac{y_i-p_i}{n\lambda}
+}.
+\]
+
+% ------------------------------------------------------------
+\subsubsection*{(b)}
+
+\textbf{Question:} Show that
+$\operatorname{sign}(\alpha_i)=\tilde y_i$ and
+$0<|\alpha_i|<1/(n\lambda)$, and write the model as a weighted vote.
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+Since $0<p_i<1$, when $y_i=1$,
+\[
+\alpha_i=\frac{1-p_i}{n\lambda}>0,
+\]
+and when $y_i=0$,
+\[
+\alpha_i=-\frac{p_i}{n\lambda}<0.
+\]
+
+Therefore,
+\[
+\boxed{
+\operatorname{sign}(\alpha_i)=2y_i-1=\tilde y_i
+}.
+\]
+
+Also, $|y_i-p_i|<1$, so
+\[
+\boxed{
+0<|\alpha_i|<\frac{1}{n\lambda}
+}.
+\]
+
+Since $\alpha_i=|\alpha_i|\tilde y_i$, the model can be written as
+\[
+\boxed{
+f(x)=\sum_i |\alpha_i|\kappa(x,x_i)\tilde y_i
+}.
+\]
+
+So kernel logistic regression is similar to the kernel-weighted vote, except
+that it learns an extra weight $|\alpha_i|$ for every training point.
+
+% ------------------------------------------------------------
+\subsubsection*{(c)}
+
+\textbf{Question:} Which training points get large weights, which get small
+weights, and what does $\lambda$ control?
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+From
+\[
+|\alpha_i|=\frac{|y_i-p_i|}{n\lambda},
+\]
+points that are harder to classify get larger weights because their predicted
+probability $p_i$ is farther from the true label $y_i$. Points that are already
+classified confidently have smaller residuals and therefore get smaller
+weights. Increasing $\lambda$ shrinks the learned weights more strongly.
+
+% ============================================================
+\subsection{4.3: The two limits}
+
+\subsubsection*{(a)}
+
+\textbf{Question:} What happens as $\gamma\rightarrow\infty$? Report the
+agreement with 1-NN at $\gamma=1000$ and explain why kernel logistic
+regression has lower agreement.
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+The RBF kernel is
+\[
+\kappa(x,x_i)=\exp(-\gamma\|x-x_i\|^2).
+\]
+
+As $\gamma$ becomes very large, the kernel value for the nearest training
+point dominates all the others. Therefore, the weighted vote approaches
+1-NN.
+
+For kernel logistic regression,
+\[
+f(x)=\sum_i\alpha_i\kappa(x,x_i).
+\]
+Since $\operatorname{sign}(\alpha_i)=\tilde y_i$, the nearest point also
+determines the prediction as $\gamma\rightarrow\infty$. Thus kernel logistic
+regression also approaches 1-NN.
+
+At $\gamma=1000$, the agreement fractions are
+\[
+\boxed{\text{Weighted vote vs.\ 1-NN}=1.000}
+\]
+and
+\[
+\boxed{\text{Kernel logistic vs.\ 1-NN}=0.902}.
+\]
+
+Kernel logistic regression has slightly lower agreement because
+$\gamma=1000$ is still finite. Other nearby training points can still
+contribute to the score, and their contributions are multiplied by the
+learned $\alpha_i$ values.
+
+% ------------------------------------------------------------
+\subsubsection*{(b)}
+
+\textbf{Question:} What happens as $\gamma\rightarrow0$? What quantity in
+the neighbour methods plays a similar role to $\gamma$?
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+As $\gamma\rightarrow0$,
+\[
+\kappa(x,x_i)\rightarrow1
+\]
+for every training point.
+
+For the weighted vote,
+\[
+s(x)\rightarrow\sum_i(2y_i-1),
+\]
+so the prediction no longer depends on $x$ and becomes the overall majority
+class.
+
+For kernel logistic regression,
+\[
+f(x)\rightarrow\sum_i\alpha_i,
+\]
+which is also independent of $x$. Therefore, it also becomes a constant
+classifier.
+
+The similar quantity for k-NN is $k$. A small $k$ makes the classifier more
+local, while a large $k$ allows more training points to affect the prediction.
+Similarly, increasing $\gamma$ makes the RBF kernel more local, while
+decreasing $\gamma$ makes more distant points matter.
+
+% ============================================================
+\subsection{4.4: Balanced rings}
+
+\subsubsection*{(a)}
+
+\textbf{Question:} Over what range of $\gamma$ is each method good?
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+From the validation errors, the weighted vote works well for roughly
+\[
+\boxed{\gamma=3\text{--}100},
+\]
+with its lowest error of $0.046$ at $\gamma=10$.
+
+Kernel logistic regression works well for roughly
+\[
+\boxed{\gamma=0.3\text{--}10},
+\]
+with its lowest error of $0.044$ at $\gamma=1$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{balanced_boundaries.pdf}
+\caption{Weighted vote and kernel logistic regression decision boundaries
+on the balanced rings at $\gamma=1$.}
+\end{figure}
+
+% ------------------------------------------------------------
+\subsubsection*{(b)}
+
+\textbf{Question:} How do the best errors of k-NN, the weighted vote, and
+kernel logistic regression compare?
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+The best validation errors are
+\[
+\begin{aligned}
+\text{k-NN} &: 0.056 \qquad (k=5),\\
+\text{Weighted vote} &: 0.046 \qquad (\gamma=10),\\
+\text{Kernel logistic} &: 0.044 \qquad (\gamma=1).
+\end{aligned}
+\]
+
+All three methods work reasonably well on the balanced rings. Kernel logistic
+regression gives the lowest validation error, although the difference from
+the weighted vote is small.
+
+% ============================================================
+\subsection{4.5: Uneven density}
+
+\subsubsection*{(a)}
+
+\textbf{Question:} Report the results. Where does the weighted-vote boundary
+go wrong, and why?
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+For the uneven dataset, the validation errors are:
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\gamma$ & Vote all & Vote left & KLR all & KLR left \\
+\midrule
+0.3 & 0.138 & 0.155 & 0.072 & 0.099 \\
+1   & 0.104 & 0.143 & 0.078 & 0.106 \\
+3   & 0.086 & 0.124 & 0.070 & 0.093 \\
+10  & 0.072 & 0.093 & 0.072 & 0.093 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The k-NN results are:
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$k$ & All & Left half \\
+\midrule
+1  & 0.084 & 0.087 \\
+5  & 0.086 & 0.143 \\
+15 & 0.094 & 0.149 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The weighted vote has the most trouble on the left side. Class 1 is very
+sparse there, so there are many more nearby class-0 points contributing
+negative votes. Their total contribution can dominate the smaller number of
+positive class-1 votes, which pushes the boundary into the class-1 region.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{uneven_boundaries.pdf}
+\caption{Uneven-density experiment at $\gamma=1$. The last panel uses marker
+size to show the magnitude of the learned weights.}
+\end{figure}
+
+% ------------------------------------------------------------
+\subsubsection*{(b)}
+
+\textbf{Question:} Report the identity check and mean weights. Explain the
+weight pattern and why a fixed $\gamma$ or $k$ cannot do the same thing.
+
+\medskip
+\noindent
+\textbf{Answer:}
+
+The code computes
+\[
+\beta_i = \frac{y_i - p_i}{n\lambda}.
+\]
+From part 4.2(a), this should be the same as $\alpha_i$.
+
+The predictions made using $\beta$ agree with those made using $\alpha$ on $\boxed{0.994}$ of the validation points.
+
+The maximum weight is $\boxed{\max_i |\beta_i| = 4.654}$, while the theoretical upper bound is
+\[
+\frac{1}{n\lambda} = \frac{1}{200(0.001)} = \boxed{5.0}.
+\]
+
+Also,
+\[
+\operatorname{sign}(\beta_i)=2y_i-1
+\]
+for $1.000$ of the training points.
+
+The mean absolute weights are:
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Class & Left half & Right half \\
+\midrule
+$y=1$ & 2.148 & 0.366 \\
+$y=0$ & 0.222 & 0.662 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The class-1 points on the left receive much larger weights because they are
+harder for the model to classify. Since there are many class-0 points around
+them, their predicted class-1 probabilities tend to be lower. This makes
+$|y_i-p_i|$ larger and therefore increases $|\alpha_i|$.
+
+We see a similar effect for class-0 points on the right, where class 1 is
+denser. These harder class-0 points also receive larger weights.
+
+A fixed $\gamma$ cannot make this adjustment because it only controls how
+quickly the influence of a point decreases with distance. Similarly, $k$
+only controls how many neighbours participate in the vote. Neither method
+learns which individual training points are more important.
+
+Kernel logistic regression instead uses
+\[
+|\alpha_i|\kappa(x,x_i),
+\]
+so it combines distance with a learned importance for each training point.
+This lets the model give more influence to difficult points and correct the
+boundary in regions with uneven density.
 
 \end{document}

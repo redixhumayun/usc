@@ -46,22 +46,23 @@ def load_and_split(uneven=False):
 def rbf_kernel(A, B, gamma):
     """K[i,j] = exp(-gamma * ||A[i] - B[j]||^2) for A (m,d), B (n,d), with no Python
     loop: use ||a-b||^2 = ||a||^2 + ||b||^2 - 2 a.b and clip tiny negatives to 0."""
-    # TODO: implement
-    raise NotImplementedError
+    a2 = np.sum(A**2, axis=1)[:, None]      # (m, 1)
+    b2 = np.sum(B**2, axis=1)[None, :]      # (1, n)
+    d2 = a2 + b2 - 2 * (A @ B.T)            # (m, n) pairwise squared distances
+    return np.exp(-gamma * np.maximum(d2, 0.0))
 
 
 def kernel_objective(alpha, K, y, lam):
     """(1/n) sum_i logistic loss of score (K alpha)_i vs y_i + (lam/2) alpha^T K alpha
     (Lecture 04's kernel logistic regression slide). Hint: logistic_loss(w, X, y)
     computes the mean loss of the scores X @ w."""
-    # TODO: implement
-    raise NotImplementedError
-
+    logistic_loss_value = logistic_loss(alpha, K, y)
+    return logistic_loss_value + (lam/2) * (alpha.T @ K @ alpha)
 
 def kernel_gradient(alpha, K, y, lam):
     """K [ (1/n)(sigmoid(K alpha) - y) + lam * alpha ]  (Lecture 04)."""
-    # TODO: implement
-    raise NotImplementedError
+    n = K.shape[0]
+    return K @ (1/n * (sigmoid(K @ alpha) - y) + lam * alpha)
 
 
 def step_size(K, lam):
@@ -72,14 +73,20 @@ def step_size(K, lam):
 
 def train_kernel_gd(K, y, lam, eta, iters):
     """Full-batch GD on kernel_objective from alpha = 0. Return alpha."""
-    # TODO: implement
-    raise NotImplementedError
+    n = K.shape[0]
+    alpha = np.zeros(n)
+    for _ in range(iters):
+        alpha = alpha - eta * kernel_gradient(alpha, K, y, lam)
+    return alpha
 
 
 def kernel_predict(alpha, Xtrain, Xnew, gamma):
     """Labels for Xnew: 1 where sigmoid(sum_i alpha_i kappa(x_new, x_i)) >= 0.5."""
-    # TODO: implement
-    raise NotImplementedError
+    K_new = rbf_kernel(Xnew, Xtrain, gamma)
+    scores = K_new @ alpha
+    probs = sigmoid(scores)
+    labels = (probs >= 0.5).astype(float)
+    return labels
 
 
 # ---------------- the two unlearned neighbour heuristics ----------------
@@ -89,15 +96,19 @@ def knn_predict(Xtrain, ytrain, Xnew, k):
     points with the smallest Euclidean distance and predict 1 iff more than half
     of them have label 1 (so ties go to 0). No Python loop over points needed:
     compute all squared distances at once, then np.argsort along axis 1."""
-    # TODO: implement
-    raise NotImplementedError
+    a2 = np.sum(Xnew**2, axis=1)[:, None]       # (m, 1)
+    b2 = np.sum(Xtrain**2, axis=1)[None, :]     # (1, n)
+    d2 = a2 + b2 - 2 * (Xnew @ Xtrain.T)        # (m, n) pairwise squared distances
+    idx = np.argsort(d2, axis=1)[:, :k]         # (m, k) indices of the k nearest
+    frac = ytrain[idx].mean(axis=1)             # (m,) fraction of neighbours labelled 1
+    return (frac > 0.5).astype(float)           # strict: ties go to 0
 
 
 def weighted_vote_predict(Xtrain, ytrain, Xnew, gamma):
     """Kernel-weighted vote: score(x) = sum_i kappa(x, x_i) * (2 y_i - 1) with the
     RBF kernel; predict 1 iff the score is positive."""
-    # TODO: implement
-    raise NotImplementedError
+    scores = rbf_kernel(Xnew, Xtrain, gamma) @ (2 * ytrain - 1)
+    return (scores > 0).astype(float)
 
 
 # ============================================================
