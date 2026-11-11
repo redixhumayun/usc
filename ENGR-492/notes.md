@@ -38,29 +38,19 @@ August 20th, 4:30pm
 - Go to Assignments > Manage Assignments > click a specific assignment (e.g. "Essay #3") > this opens an "Edit Assignment" screen showing the full instructions, due date, and points.
 - Alternative: Brightspace calendar > Upcoming Events > click an event to open its details view. URL pattern looks like `https://brightspace.usc.edu/d2l/le/calendar/<calendar_id>/event/<event_id>/detailsview#<event_id>`.
 
-**Essay #3 prompt (found via Brightspace Manage Assignments, 2026-10-02)**
-
-- Due: 11/6/2026, 11:59 PM. Graded out of 10 points.
-- Topic: The importance of networking for leaders. Learn how social media have changed organizations and leadership roles, how to become a "Social Leader" using social media to expand communication, give personal voice, and strengthen your "brand" and that of your group/organization. How to measure success with social media by choosing the right content and approach for each platform.
-- Class Essay: Do an assessment of your social media platforms presence.
-  - Have you been using them effectively to your own benefit?
-  - Any changes you want to make to improve your brand?
-  - Do you prefer to work in groups or as an individual in a structure of hierarchy?
-  - Which approach makes you most productive?
-
-**Case study presentation schedule (status as of 2026-11-09)**
+**Case study presentation schedule (status as of 2026-11-11)**
 
 Deb asked (11/6, "A Few Things...") for groups to be split across 11/20 and 12/4, mixing USC and CC groups on each date, posted in Brightspace announcements and emailed to all students.
 
 - Groups: USC 1-4, CC 5-9 (9 total). Group 9 = Maria Fao + Julio Martinez (confirmed by Deb/Bridget 11/9; they stay together, no need to contact them).
 - Fixed: Group 4 must present 11/20 (Lanie Pritchard's travel; Deb agreed). Group 9 on 12/4 (small, newly regrouped, more prep time). Group 8 on 12/4 (Taran catching up).
-- Blocked on: Group 2 choosing a date (Megan Lee can only do 11/20, Julio Silva-Frutos only 12/4). Emailed the group 11/9, asked for an answer by Tue 11/10.
+- Group 2 chose 12/4 and asked for the earliest time slot (two members have the AME Senior Design Expo that afternoon). Deb approved 11/10 ("Group 2 Presentation Date" thread). With the first slot, the whole group can attend: Julio Silva-Frutos's conflicts are 11/13 and 11/20, and Megan's expo is the afternoon of 12/4.
 
-Draft split (Group 2 / Group 1 swap depending on Group 2's choice):
+Final split:
 
 | 11/20 | 12/4 |
 |---|---|
-| Group 2 or Group 1 | Group 1 or Group 2 |
+| Group 1 | Group 2 (first slot) |
 | Group 4 | Group 3 |
 | Group 5 | Group 7 |
 | Group 6 | Group 8 |
@@ -68,7 +58,7 @@ Draft split (Group 2 / Group 1 swap depending on Group 2's choice):
 
 Order of steps (don't skip ahead):
 
-1. Wait for Group 2's answer. Do not finalize or post the schedule before this.
-2. Finalize the split above.
+1. ~~Wait for Group 2's answer.~~ Done 11/10: 12/4, first slot.
+2. ~~Finalize the split above.~~ Done 11/11.
 3. Send the schedule to Deb.
 4. Post it in Brightspace announcements and email all students (USC + CC).
