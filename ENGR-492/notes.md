@@ -47,3 +47,28 @@ August 20th, 4:30pm
   - Any changes you want to make to improve your brand?
   - Do you prefer to work in groups or as an individual in a structure of hierarchy?
   - Which approach makes you most productive?
+
+**Case study presentation schedule (status as of 2026-11-09)**
+
+Deb asked (11/6, "A Few Things...") for groups to be split across 11/20 and 12/4, mixing USC and CC groups on each date, posted in Brightspace announcements and emailed to all students.
+
+- Groups: USC 1-4, CC 5-9 (9 total). Group 9 = Maria Fao + Julio Martinez (confirmed by Deb/Bridget 11/9; they stay together, no need to contact them).
+- Fixed: Group 4 must present 11/20 (Lanie Pritchard's travel; Deb agreed). Group 9 on 12/4 (small, newly regrouped, more prep time). Group 8 on 12/4 (Taran catching up).
+- Blocked on: Group 2 choosing a date (Megan Lee can only do 11/20, Julio Silva-Frutos only 12/4). Emailed the group 11/9, asked for an answer by Tue 11/10.
+
+Draft split (Group 2 / Group 1 swap depending on Group 2's choice):
+
+| 11/20 | 12/4 |
+|---|---|
+| Group 2 or Group 1 | Group 1 or Group 2 |
+| Group 4 | Group 3 |
+| Group 5 | Group 7 |
+| Group 6 | Group 8 |
+| | Group 9 |
+
+Order of steps (don't skip ahead):
+
+1. Wait for Group 2's answer. Do not finalize or post the schedule before this.
+2. Finalize the split above.
+3. Send the schedule to Deb.
+4. Post it in Brightspace announcements and email all students (USC + CC).
