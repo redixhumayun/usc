@@ -38,7 +38,7 @@ August 20th, 4:30pm
 - Go to Assignments > Manage Assignments > click a specific assignment (e.g. "Essay #3") > this opens an "Edit Assignment" screen showing the full instructions, due date, and points.
 - Alternative: Brightspace calendar > Upcoming Events > click an event to open its details view. URL pattern looks like `https://brightspace.usc.edu/d2l/le/calendar/<calendar_id>/event/<event_id>/detailsview#<event_id>`.
 
-**Case study presentation schedule (status as of 2026-11-11)**
+**Case study presentation schedule (status as of 2026-11-13)**
 
 Deb asked (11/6, "A Few Things...") for groups to be split across 11/20 and 12/4, mixing USC and CC groups on each date, posted in Brightspace announcements and emailed to all students.
 
@@ -46,19 +46,30 @@ Deb asked (11/6, "A Few Things...") for groups to be split across 11/20 and 12/4
 - Fixed: Group 4 must present 11/20 (Lanie Pritchard's travel; Deb agreed). Group 9 on 12/4 (small, newly regrouped, more prep time). Group 8 on 12/4 (Taran catching up).
 - Group 2 chose 12/4 and asked for the earliest time slot (two members have the AME Senior Design Expo that afternoon). Deb approved 11/10 ("Group 2 Presentation Date" thread). With the first slot, the whole group can attend: Julio Silva-Frutos's conflicts are 11/13 and 11/20, and Megan's expo is the afternoon of 12/4.
 
-Final split:
+Final split (members from `Case Study Groups.xlsx`). Each table is the fixed presentation order for that day, top to bottom. Deb approved this order 11/13 ("Looks Great!" in "A Few Things..."). The student-facing version is `Case Study Presentation Schedule.pdf` (no USC/CC labels).
 
-| 11/20 | 12/4 |
+11/20
+
+| Group | Members |
 |---|---|
-| Group 1 | Group 2 (first slot) |
-| Group 4 | Group 3 |
-| Group 5 | Group 7 |
-| Group 6 | Group 8 |
-| | Group 9 |
+| Group 1 (USC) | Maya Reetz, Ryan Shini, Danielle Dombrowski, Julia Lustigson, Grace Downs, Malikai Wickley |
+| Group 4 (USC) | Rachael Rizzi, Miguel Velasquez, Cooper Smith, Lanie Pritchard, Madison Colinayo |
+| Group 5 (CC) | Ashley Mitchell, Abraham Jefferson, Sydney Venadas, Qiairra Broomfield |
+| Group 6 (CC) | Dominique Merritt, Ali Tomlinson, Hector Meza, Angelina Yumol |
+
+12/4
+
+| Group | Members |
+|---|---|
+| Group 2 (USC), first slot | Jacoby Nuttall, Jade Arciniega, Megan Lee, Nisa Cabrera, Emily Rodriguez, Julio Silva-Frutos |
+| Group 3 (USC) | Ray Adrian Guevarra, Kurtis Tong, Zach Kiley, Ariana Fernandez, Arvin Rod |
+| Group 7 (CC) | Shreya Pandey, Elizabeth Haik, Frank Edwards, Aden Linkins |
+| Group 8 (CC) | Roberto Gomez, Taran Sunkara, Mario Realegeno, Maria Theresa Katnic |
+| Group 9 (CC) | Maria Eduarda D Nowitski Fao, Julio Martinez |
 
 Order of steps (don't skip ahead):
 
 1. ~~Wait for Group 2's answer.~~ Done 11/10: 12/4, first slot.
 2. ~~Finalize the split above.~~ Done 11/11.
-3. Send the schedule to Deb.
+3. ~~Send the schedule to Deb.~~ Sent 11/11, approved 11/13.
 4. Post it in Brightspace announcements and email all students (USC + CC).
