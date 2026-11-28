@@ -86,8 +86,24 @@ def backward(params, Xs, Zs, y, act):
     as an (n, 1) matrix. Then for l = L..1:  Delta_l = (Delta_{l+1} W_{l+1}^T) * g'(Z_l),
     and for every l:  dW_l = X_{l-1}^T Delta_l,  db_l = column sums of Delta_l.
     Compute sigma(Z_{L+1}) without overflow."""
-    # TODO: implement
-    raise NotImplementedError
+    g_prime = ACTS[act][1]
+    n = len(y)
+    n_layers = len(params) // 2
+    z = Zs[-1][:, 0]
+
+    e = np.exp(-np.abs(z))
+    sigmoid_vector = np.where(z >= 0, 1 / (1 + e), e / (1 + e))
+
+    Delta = ((sigmoid_vector - y) / n)[:, None]
+    grads = [None] * len(params)
+
+    for k in range(n_layers - 1, -1, -1):
+        grads[2 * k] = Xs[k].T @ Delta
+        grads[2 * k + 1] = Delta.sum(axis=0)
+        if k > 0:
+            Delta = (Delta @ params[2 * k].T) * g_prime(Zs[k - 1])
+
+    return grads
 
 
 def grad_check(sizes, act, rng, eps=1e-6):
@@ -141,8 +157,20 @@ def momentum_step(params, grads, state, eta, rho=0.9):
 def adam_step(params, grads, state, eta, beta1=0.9, beta2=0.999, eps=1e-8):
     """Adam (Lecture 07), with bias correction, in place.
     `state` is None on the first call; return the new state (t, list of m, list of v)."""
-    # TODO: implement
-    raise NotImplementedError
+    if state is None:
+        state = (0, 
+                 [np.zeros_like(p) for p in params],
+                 [np.zeros_like(p) for p in params])
+    t, m, v = state
+    t += 1
+
+    for i, (p, g) in enumerate(zip(params, grads)):
+        m[i] = beta1 * m[i] + (1 - beta1) * g
+        v[i] = beta2 * v[i] + (1 - beta2) * g**2
+        m_hat = m[i] / (1 - beta1**t)
+        v_hat = v[i] / (1 - beta2**t)
+        p -= eta * m_hat / (np.sqrt(v_hat) + eps)
+    return (t, m, v)
 
 
 def train(sizes, act, X, y, step, eta, epochs, seed=0, batch=32, loss_scale=1.0):
