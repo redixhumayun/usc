@@ -1,0 +1,603 @@
+\documentclass[11pt]{article}
+% ---- preamble (copied from problem-set.tex) ----
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bbm}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bm}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{todonotes}
+\usepackage[capitalize]{cleveref}
+\setlength{\emergencystretch}{3em}
+
+% ---- course macros (copied from problem-set.tex) ----
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Bias}{\mathrm{Bias}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\ind}{\mathbbm{1}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\y}{\mathbf{y}}
+\newcommand{\w}{\mathbf{w}}
+\newcommand{\z}{\mathbf{z}}
+\newcommand{\h}{\mathbf{h}}
+\newcommand{\Dist}{\mathcal{D}}
+\newcommand{\Risk}{\mathcal{R}}
+\newcommand{\EmpRisk}{\hat{\Risk}}
+\newcommand{\loss}{\ell}
+
+\title{Homework 4}
+\author{Zaid Humayun \and Aditeya Prajapati
+\\ CSCI 567 - Machine Learning - Fall 2026}
+\date{Due Monday Nov 30, 11:59pm PT}
+
+\begin{document}
+\maketitle
+
+\section*{Problem 1: a neural network from scratch}
+
+\subsection*{1.1 Backpropagation}
+
+\paragraph{(a)} \textbf{Claim.} For the mean logistic loss, the output error signal is
+$\Delta_{L+1}=(\sigma(Z_{L+1})-\y)/n$.
+
+\paragraph{Setup.} Let $z_i$ be the $i$-th entry of the logit vector $Z_{L+1}\in\R^{n\times 1}$,
+and write $\sigma(z)=1/(1+e^{-z})$. The loss is
+\[
+  \mathcal{L}=\frac1n\sum_{i=1}^n \ell_i,\qquad
+  \ell_i=-y_i\log\sigma(z_i)-(1-y_i)\log\bigl(1-\sigma(z_i)\bigr).
+\]
+The output error signal is the slope of the loss with respect to each logit,
+$(\Delta_{L+1})_i=\partial\mathcal{L}/\partial z_i$.
+
+\paragraph{Step 1: reduce to one example.} The logit $z_i$ appears only in the term $\ell_i$,
+so every other term of the sum has zero derivative with respect to $z_i$:
+\[
+  \frac{\partial\mathcal{L}}{\partial z_i}=\frac1n\,\frac{\partial\ell_i}{\partial z_i}.
+\]
+
+\paragraph{Step 2: the derivative of the sigmoid.} Since $\sigma(z)=(1+e^{-z})^{-1}$,
+\[
+  \sigma'(z)=\frac{e^{-z}}{(1+e^{-z})^2}
+  =\frac{1}{1+e^{-z}}\cdot\frac{e^{-z}}{1+e^{-z}}=\sigma(z)\bigl(1-\sigma(z)\bigr),
+\]
+because $1-\sigma(z)=e^{-z}/(1+e^{-z})$.
+
+\paragraph{Step 3: chain rule.} Write $\sigma=\sigma(z_i)$ and $y=y_i$. Then
+\[
+  \frac{\partial\ell_i}{\partial\sigma}=-\frac{y}{\sigma}+\frac{1-y}{1-\sigma},
+\]
+and with $\partial\sigma/\partial z_i=\sigma(1-\sigma)$,
+\begin{align*}
+  \frac{\partial\ell_i}{\partial z_i}
+  &=\Bigl(-\frac{y}{\sigma}+\frac{1-y}{1-\sigma}\Bigr)\sigma(1-\sigma)\\
+  &=-y(1-\sigma)+(1-y)\sigma\\
+  &=-y+y\sigma+\sigma-y\sigma\\
+  &=\sigma-y.
+\end{align*}
+The factors $1/\sigma$ and $1/(1-\sigma)$ cancel against $\sigma(1-\sigma)$, and the two
+$y\sigma$ terms cancel each other.
+
+\paragraph{Conclusion.} Combining Steps 1 and 3,
+$(\Delta_{L+1})_i=\bigl(\sigma(z_i)-y_i\bigr)/n$. Stacking the examples,
+\[
+  \boxed{\;\Delta_{L+1}=\frac{\sigma(Z_{L+1})-\y}{n}\;}
+\]
+with $\sigma$ applied entrywise. This is a residual, as for the squared loss in lecture: the
+prediction $\sigma(z_i)$ minus the label, divided by $n$ because the loss is a mean.
+
+\paragraph{(b)} \textbf{Implementation.} \texttt{backward} first builds the output error signal from (a),
+$\Delta_{L+1}=(\sigma(Z_{L+1})-\y)/n$ as an $n\times1$ matrix. The sigmoid is computed without
+overflow: with $e=\exp(-|z|)$, which is at most $1$, it equals $1/(1+e)$ for $z\ge0$ and
+$e/(1+e)$ for $z<0$.
+
+It then loops over the layers from the output layer down to the first. At layer $l$ it stores
+\[
+  \frac{\partial\mathcal{L}}{\partial W_l}=X_{l-1}^\top\Delta_l,\qquad
+  \frac{\partial\mathcal{L}}{\partial b_l}=\text{column sums of }\Delta_l,
+\]
+and, if there is a layer below, passes the error signal down,
+\[
+  \Delta_{l-1}=\bigl(\Delta_l W_l^\top\bigr)\odot g'(Z_{l-1}).
+\]
+The weight slope $X_{l-1}^\top\Delta_l$ is a sum over examples of (input $\times$ error signal),
+and the factor $1/n$ already sits inside $\Delta_{L+1}$ because the loss is a mean. There is
+no loop over examples, and the same code handles any number of layers and any activation in
+\texttt{ACTS}.
+
+\paragraph{Gradient check.} Output of \texttt{python nn.py} for $1.1$ (central differences,
+$\varepsilon=10^{-6}$):
+\begin{center}
+\begin{minipage}{\linewidth}
+\footnotesize
+\begin{verbatim}
+gradient check, sizes [3, 5, 4, 1],     tanh: max relative error = 4.77e-10
+gradient check, sizes [3, 5, 4, 1],  sigmoid: max relative error = 1.30e-08
+gradient check, sizes [3, 5, 4, 1], identity: max relative error = 1.00e-09
+\end{verbatim}
+\end{minipage}
+\end{center}
+All three relative errors are below $10^{-6}$, so \texttt{backward} agrees with the
+finite-difference gradient for every parameter.
+
+\subsection*{1.2 Optimizers}
+
+\paragraph{(a)} \textbf{Adam.} \texttt{adam\_step} keeps, for every entry of every $W_l$ and $b_l$,
+a running average of its gradient $m$ and of its squared gradient $v$ (both start at $0$),
+with step counter $t$:
+\begin{align*}
+  m &\leftarrow \beta_1 m+(1-\beta_1)g, & v &\leftarrow \beta_2 v+(1-\beta_2)g^2,\\
+  \hat m &= \frac{m}{1-\beta_1^{\,t}}, & \hat v &= \frac{v}{1-\beta_2^{\,t}},\qquad
+  w \leftarrow w-\eta\,\frac{\hat m}{\sqrt{\hat v}+\epsilon},
+\end{align*}
+with $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$. The bias correction undoes the fact that
+$m$ and $v$ start at $0$ and are too small in the first steps. Output of \texttt{python nn.py}
+($[2,16,16,1]$ ReLU network on xor, $100$ epochs), with the printed values arranged as a table:
+\begin{center}
+\begin{tabular}{llcccc}
+\hline
+optimizer & $\eta$ & loss scale & epoch 1 & epoch 10 & epoch 100 (val.\ error) \\
+\hline
+SGD      & 0.05  & $\times1$    & 0.6721 & 0.4081 & 0.0600 (0.010) \\
+SGD      & 0.05  & $\times0.01$ & 0.7476 & 0.7391 & 0.6715 (0.541) \\
+momentum & 0.05  & $\times1$    & 0.5387 & 0.0578 & 0.0116 (0.015) \\
+momentum & 0.05  & $\times0.01$ & 0.7438 & 0.6751 & 0.4090 (0.098) \\
+Adam     & 0.005 & $\times1$    & 0.6107 & 0.1068 & 0.0117 (0.007) \\
+Adam     & 0.005 & $\times0.01$ & 0.6108 & 0.1068 & 0.0117 (0.007) \\
+\hline
+\end{tabular}
+\end{center}
+The entries are the full-batch training loss (unscaled) after the given epoch.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.65\linewidth]{optimizers.pdf}
+  \caption{Training loss per epoch (log scale). Solid: loss $\times1$; dashed: loss
+  $\times0.01$. The dashed and solid Adam curves coincide.}
+\end{figure}
+
+\paragraph{(b)} \textbf{Scaling the loss by $0.01$.} It multiplies every gradient by $0.01$ and
+does not move the minimizers, but it affects \textbf{SGD and momentum}, not Adam.
+\begin{itemize}[topsep=2pt, itemsep=1pt]
+  \item \textbf{SGD:} the step is $\eta g$, so every step shrinks by $0.01$. This is the same as
+  using the step size $0.01\,\eta$, so $100$ epochs make about $100\times$ less progress
+  (epoch-$100$ loss $0.6715$ against $0.0600$).
+  \item \textbf{Momentum:} the velocity $v\leftarrow\rho v+g$ is linear in the gradients, so it is
+  also multiplied by $0.01$, and so is the step $\eta v$. Training slows in the same way
+  ($0.4090$ against $0.0116$).
+  \item \textbf{Adam:} $\hat m$ is multiplied by $0.01$ and $\hat v$ by $0.01^2$, so
+  $\sqrt{\hat v}$ is multiplied by $0.01$. The factor cancels in $\hat m/(\sqrt{\hat v}+\epsilon)$,
+  so the step does not change and the two curves coincide ($0.0117$ both). The scale survives
+  only through $\epsilon$, which is negligible compared with the gradients here.
+\end{itemize}
+
+\subsection*{1.3 Without a nonlinearity, depth buys nothing}
+
+\paragraph{(a)} Output of \texttt{python nn.py} (the $[2,16,16,1]$ network, Adam, $100$ epochs), as a table:
+\begin{center}
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{xor} & \multicolumn{2}{c}{rings} \\
+$g$ & train loss & val.\ error & train loss & val.\ error \\
+\hline
+identity & 0.6916 & 0.434 & 0.6941 & 0.582 \\
+ReLU     & 0.0117 & 0.007 & 0.1287 & 0.047 \\
+tanh     & 0.0162 & 0.016 & 0.1313 & 0.048 \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{(b)} \textbf{The identity row.} With $g$ the identity, the layers compose, for example
+\[
+  Z_2=(X W_1+b_1)W_2+b_2 = X\,(W_1W_2)+(b_1W_2+b_2),
+\]
+a product of matrices is one matrix and a sum of biases is one bias, so the same collapse holds for
+any number of layers. The network represents exactly the functions $\x\mapsto \x^\top W+b$: its
+logit is a linear function of the input, so the model is logistic regression and its decision
+boundary $Z_{L+1}=0$ is a straight line. The extra width and depth add parameters but no new
+functions.
+
+Both datasets are at chance for a linear classifier: in rings, both classes surround the origin;
+in xor, each class occupies two opposite quadrants, and no line separates either dataset better
+than a coin flip. The best linear logit is therefore about $0$ everywhere, so
+$\sigma(0)=\tfrac12$ and the logistic loss is $-\log\tfrac12=\log2\approx0.693$ for either label.
+This matches the printed training losses $0.6916$ and $0.6941$.
+
+The validation errors ($0.434$ and $0.582$) are near chance rather than equal to $0.5$ because the
+loss and the error measure different things. The loss is almost insensitive to a logit of
+size about $0.1$, whereas the error counts only its sign, which is set by small weights fitted to the
+noise in the training points. ReLU and tanh can bend the decision boundary and reach losses far below $\log2$.
+
+\subsection*{1.4 Vanishing gradients}
+
+\paragraph{(a)} Output of \texttt{python nn.py} (rings, $8$ hidden layers of width $16$, so
+$9$ weight layers). First, $\norm{\partial\loss/\partial W_l}$ at initialization, $l=1,\dots,9$:
+\begin{center}
+\footnotesize
+\begin{tabular}{l*{9}{c}}
+\hline
+$l$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\hline
+sigmoid & 2.6e-06 & 1.2e-04 & 3.7e-04 & 1.3e-03 & 3.6e-03 & 9.1e-03 & 4.2e-02 & 1.1e-01 & 2.8e-01 \\
+ReLU    & 1.9e-02 & 4.0e-02 & 5.8e-02 & 8.8e-02 & 8.3e-02 & 9.9e-02 & 5.8e-02 & 9.3e-02 & 1.3e-01 \\
+\hline
+\end{tabular}
+\end{center}
+Then momentum training for $100$ epochs (training loss after epoch 1/10/100 and final validation error):
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+ & train loss (epoch 1 / 10 / 100) & val.\ error \\
+\hline
+sigmoid & 0.7026 / 0.6939 / 0.6913 & 0.491 \\
+ReLU    & 0.4928 / 0.2261 / 0.1581 & 0.052 \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{(b)} \textbf{Sigmoid.} The gradient norm shrinks from layer $9$ to layer $1$ by
+\[
+  \frac{0.28}{2.6\times10^{-6}}\approx 1.1\times10^{5}.
+\]
+The factor suggested by the bound is $4^8=65{,}536\approx6.6\times10^{4}$: going back through each of
+the $8$ hidden layers multiplies the error signal by $g'(z)\le\tfrac14$, because
+$\sigma'(z)=\sigma(z)(1-\sigma(z))\le\tfrac14$ with equality only at $z=0$. The measured shrink is
+about $1.6\times$ larger than $4^8$, the same order of magnitude. The bound is a yardstick and
+not an exact prediction, since it covers only the activation factor, while
+$\partial\loss/\partial W_l=X_{l-1}^\top\Delta_l$ also depends on the weight matrices in the recursion
+$\Delta_l=(\Delta_{l+1}W_{l+1}^\top)\odot g'(Z_l)$ and on the size of the layer inputs.
+
+\textbf{Does it learn?} The sigmoid network does not: its training loss stays at
+$0.6913\approx\log2$ and its validation error is $0.491$, chance level, because the early layers
+receive almost no gradient. The ReLU network does: its training loss falls to $0.1581$ and its
+validation error is $0.052$. Its gradient norms stay within one band ($0.02$ to $0.13$) across layers,
+since an active ReLU has $g'=1$ and adds no shrinking factor.
+
+\subsection*{1.5 The learned feature map}
+
+Output of \texttt{python nn.py} for the $[2,16,2,1]$ tanh network trained on rings:
+\begin{center}
+\begin{minipage}{\linewidth}
+\footnotesize
+\begin{verbatim}
+sizes [2, 16, 2, 1], tanh: train loss = 0.1418, val error = 0.050
+output layer: w = [ 3.64337943 -3.98648962], b = 3.795
+\end{verbatim}
+\end{minipage}
+\end{center}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\linewidth]{feature_map.pdf}
+  \caption{Validation points in input space (left) and in the two-dimensional last hidden layer
+  $\x^{(2)}$ (right), with the output layer's decision boundary (dashed).}
+\end{figure}
+
+\paragraph{What the network did to the rings.} In input space the rings are concentric, so no
+straight line separates the classes. The hidden layers compute a nonlinear map $\phi$ from
+$(x_1,x_2)$ to the two tanh features $\x^{(2)}$ of the last hidden layer. In that feature space
+the classes are arranged differently: class~0 (the inner ring) is gathered into the top-left
+corner of the feature square, and class~1 (the outer ring) is spread over the rest. A straight line
+cuts the corner off, so the classes are nearly linearly separable in the learned features.
+
+\paragraph{The output layer's job.} After the map, the output layer is a logistic regression on the features,
+\[
+  z=w^\top\x^{(2)}+b=3.64\,x^{(2)}_1-3.99\,x^{(2)}_2+3.795,\qquad p=\sigma(z),
+\]
+and it draws the straight line $z=0$ in feature space (the dashed line), predicting class~1 where
+$z>0$. This gives validation error $0.050$. The same boundary, drawn in input space, is a curve.
+So the network is a linear model on a learned feature map: the hidden layers learn $\phi$, and the
+output layer is the linear model on top of it.
+
+\section*{Problem 2: gradient boosting for the logistic loss}
+
+\subsection*{2.1 The targets are residuals}
+
+\paragraph{Claim.} For $\ell(y,f)=\log(1+e^{-yf})$ with $y\in\{-1,+1\}$, the boosting target
+$r_i=-\partial\ell(y_i,f)/\partial f$ evaluated at $f=f_i$ satisfies
+\[
+  r_i=\frac{y_i}{1+e^{y_if_i}}=y_i'-\sigma(f_i),\qquad y_i'=\tfrac{1+y_i}{2}\in\{0,1\}.
+\]
+
+\paragraph{Step 1: differentiate.} By the chain rule, with outer function $\log u$ and inner
+function $u=1+e^{-yf}$,
+\[
+  \frac{\partial\ell}{\partial f}=\frac{1}{1+e^{-yf}}\cdot e^{-yf}\cdot(-y)
+  =-\,\frac{y\,e^{-yf}}{1+e^{-yf}}.
+\]
+Hence
+\[
+  r=-\frac{\partial\ell}{\partial f}=\frac{y\,e^{-yf}}{1+e^{-yf}}
+  =\frac{y}{e^{yf}+1},
+\]
+where the last step multiplies the numerator and the denominator by $e^{yf}$.
+
+\paragraph{Step 2: the residual form.} The label $y\in\{-1,+1\}$ and the label $y'=(1+y)/2\in\{0,1\}$ encode the same
+class. Use $\sigma(f)=\frac{1}{1+e^{-f}}=\frac{e^{f}}{1+e^{f}}$ and $1-\sigma(f)=\frac{1}{1+e^{f}}$, and check the two
+cases.
+\begin{itemize}[topsep=2pt, itemsep=1pt]
+  \item $y=+1$ (so $y'=1$): $r=\dfrac{1}{1+e^{f}}=1-\sigma(f)=y'-\sigma(f)$.
+  \item $y=-1$ (so $y'=0$): $r=\dfrac{-1}{1+e^{-f}}=-\sigma(f)=y'-\sigma(f)$.
+\end{itemize}
+In both cases $r=y'-\sigma(f)$.
+
+\paragraph{Conclusion.} The target at each point is the $0/1$ label minus the current model's predicted
+probability $\sigma(f_i)$. Each round therefore fits the next stump to this residual, as each round of
+squared-loss boosting fits the residual $y_i-f_i$.
+
+\subsection*{2.2 Boosting}
+
+\paragraph{Implementation.} \texttt{neg\_gradient} returns $r_i=y_i/(1+e^{y_if_i})$ from 2.1 in a form that cannot
+overflow: with $a=y_if_i$ and $e=\exp(-|a|)$, which is at most $1$, it equals $y\,e/(1+e)$ for $a\ge0$ and
+$y/(1+e)$ for $a<0$. \texttt{boost} starts from the constant $f_0=\log(n_+/n_-)$ (the constant that
+minimizes the training loss: $\sigma(f_0)$ is the fraction of positive points) and, in each of the rounds,
+(1) computes the residuals $r=\texttt{neg\_gradient}(f,y)$ of the current model, (2) fits a stump $h_b$ to $r$ by
+least squares with \texttt{fit\_stump}, and (3) updates $f\leftarrow f+\nu\,h_b(X)$. The training set has
+$341$ points, the validation set $113$, and the test set $115$.
+
+\paragraph{Printed tables} ($400$ rounds each).
+\begin{center}
+\small
+\begin{tabular}{rcccc}
+\multicolumn{5}{c}{$\nu=1$}\\
+\hline
+round & train loss & val.\ loss & train err.\ & val.\ err.\ \\
+\hline
+0   & 0.6688 & 0.6408 & 0.3900 & 0.3274 \\
+1   & 0.5056 & 0.5066 & 0.0557 & 0.1062 \\
+10  & 0.1738 & 0.2633 & 0.0323 & 0.0885 \\
+50  & 0.0744 & 0.2066 & 0.0029 & 0.0796 \\
+100 & 0.0511 & 0.2013 & 0.0029 & 0.0708 \\
+200 & 0.0348 & 0.2029 & 0.0029 & 0.0708 \\
+400 & 0.0228 & 0.2050 & 0.0029 & 0.0708 \\
+\hline
+\end{tabular}
+\qquad
+\begin{tabular}{rcccc}
+\multicolumn{5}{c}{$\nu=0.1$}\\
+\hline
+round & train loss & val.\ loss & train err.\ & val.\ err.\ \\
+\hline
+0   & 0.6688 & 0.6408 & 0.3900 & 0.3274 \\
+1   & 0.6504 & 0.6254 & 0.3900 & 0.3274 \\
+10  & 0.5191 & 0.5175 & 0.0704 & 0.0885 \\
+50  & 0.2715 & 0.3265 & 0.0499 & 0.0796 \\
+100 & 0.1824 & 0.2670 & 0.0352 & 0.0796 \\
+200 & 0.1248 & 0.2331 & 0.0147 & 0.0973 \\
+400 & 0.0862 & 0.2108 & 0.0059 & 0.0708 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection*{2.3 Reading the runs}
+
+\paragraph{(a)} The curves are in \cref{fig:boost}. The round with the lowest validation loss
+and the test error at that round:
+\begin{center}
+\begin{tabular}{cccc}
+\hline
+$\nu$ & $b^\star$ & val.\ loss at $b^\star$ & test error at $b^\star$ \\
+\hline
+1   & 126 & 0.2006 & 0.0609 \\
+0.1 & 400 & 0.2108 & 0.0696 \\
+\hline
+\end{tabular}
+\end{center}
+For $\nu=0.1$ the best round is the last one, so its validation loss is still falling at round $400$ and the minimum
+may lie beyond it.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\linewidth]{boosting_curves.pdf}
+  \caption{Logistic loss (left, log scale) and error rate (right) against the round $b$, for $\nu=1$ and
+  $\nu=0.1$. Dashed: training; solid: validation.}
+  \label{fig:boost}
+\end{figure}
+
+\paragraph{(b)} \textbf{Round $b$ at $\nu=1$ against round $10b$ at $\nu=0.1$.}
+\begin{center}
+\small
+\begin{tabular}{llcccc}
+\hline
+ & & train loss & val.\ loss & train err.\ & val.\ err.\ \\
+\hline
+$b=1$  & $\nu=1$   & 0.5056 & 0.5066 & 0.0557 & 0.1062 \\
+$10b=10$ & $\nu=0.1$ & 0.5191 & 0.5175 & 0.0704 & 0.0885 \\
+\hline
+$b=10$ & $\nu=1$   & 0.1738 & 0.2633 & 0.0323 & 0.0885 \\
+$10b=100$ & $\nu=0.1$ & 0.1824 & 0.2670 & 0.0352 & 0.0796 \\
+\hline
+\end{tabular}
+\end{center}
+The two losses agree closely in both pairs (within about $0.01$), and the training errors are close as well. The
+validation errors differ by one or two of the $113$ validation points (each point is about $0.009$), which is
+within noise. This is expected from the update $f_b=f_{b-1}+\nu h_b$. With $\nu=0.1$ each round adds a tenth of a
+stump, and the residuals change little between consecutive rounds, so about the same stump is fit for ten rounds
+in a row: ten rounds of $0.1\,h$ move the model about as far as one round of $1\cdot h$. It is not exact,
+because the residuals do shift slightly during those ten small steps and the stumps are re-fit to them.
+
+\textbf{Choosing the number of rounds $B$.} At $\nu=1$ the training loss keeps falling after $b^\star$
+($0.0511$ at round $100$ and $0.0228$ at round $400$), while the validation loss stops improving ($0.2013$ at
+round $100$, $0.2050$ at round $400$). I would choose $B$ by the validation loss. The training loss is measured on the
+points the stumps were fit to, so it keeps decreasing with more rounds, partly by fitting noise in those points, and
+choosing $B$ by it would always pick the last round. The validation points are not used in fitting, so their loss
+estimates the performance on new data, and its minimum marks where extra rounds stop helping. The test set is kept
+out of the choice and used once to report the error.
+
+\subsection*{2.4 What stumps cannot do}
+
+Printed errors (stumps, $\nu=0.1$, $200$ rounds, $400$ training and $1000$ validation points), after $b$ rounds:
+
+\begin{center}
+\begin{tabular}{llcccc}
+\hline
+data & & $b=1$ & $b=10$ & $b=50$ & $b=200$ \\
+\hline
+rings & train err.\ & 0.440 & 0.407 & 0.125 & 0.050 \\
+      & val.\ err.\ & 0.507 & 0.469 & 0.153 & 0.070 \\
+\hline
+xor   & train err.\ & 0.490 & 0.465 & 0.422 & 0.360 \\
+      & val.\ err.\ & 0.509 & 0.512 & 0.514 & 0.493 \\
+\hline
+\end{tabular}
+\end{center}
+On rings the error falls to $0.070$ on validation data. On xor the validation error stays near $0.5$ (chance)
+even after $200$ rounds, while the training error falls only because the stumps fit noise in the $400$ training points.
+
+\textbf{(a)} Each stump reads one coordinate, so $f_B(\x)=f_0+g_1(x_1)+g_2(x_2)$ is a sum of functions of single
+coordinates (an additive model). Take
+\[
+f(\x)=\underbrace{x_1^2}_{g_1(x_1)}+\underbrace{x_2^2}_{g_2(x_2)}-\underbrace{2.5}_{f_0}.
+\]
+It is additive, and $f(\x)=\norm{\x}^2-2.5$. The rings have radius $1$ (label $-1$) and radius $2$ (label $+1$), so
+$f=1-2.5<0$ on the inner ring and $f=4-2.5>0$ on the outer ring (up to the noise in the radius). The decision
+boundary $f=0$ is the circle of radius $\sqrt{2.5}$ between the rings. A function of $x_1$ alone and one of $x_2$ alone
+can therefore produce a curved boundary, as long as the two effects are added.
+
+\textbf{(b)} Suppose $f(\x)=f_0+g_1(x_1)+g_2(x_2)$ with
+$f(1,1)>0$, $f(-1,-1)>0$, $f(1,-1)<0$, $f(-1,1)<0$. Adding the first two values,
+\[
+f(1,1)+f(-1,-1)=2f_0+g_1(1)+g_2(1)+g_1(-1)+g_2(-1)>0.
+\]
+Adding the last two,
+\[
+f(1,-1)+f(-1,1)=2f_0+g_1(1)+g_2(-1)+g_1(-1)+g_2(1)<0.
+\]
+The two right-hand sides contain exactly the same terms, $2f_0+g_1(1)+g_1(-1)+g_2(1)+g_2(-1)$, so they are equal.
+A single number cannot be both positive and negative, a contradiction. Hence no additive model has this sign pattern,
+and boosted stumps cannot fit xor. Intuitively, in an additive model the effect of changing $x_1$ cannot depend on $x_2$,
+whereas xor needs exactly that dependence.
+
+\textbf{What Problem 1's network had that stumps lack.} Hidden units compute $g(w_1x_1+w_2x_2+b)$ with a nonlinear
+$g$, so a unit's output depends on $x_1$ and $x_2$ jointly and the network is not additive. For example, with
+$h=\mathrm{ReLU}(x_1+x_2)$, moving $x_1$ from $0$ to $1$ changes $h$ by $0$ when $x_2=-2$ and by $1$ when $x_2=2$. Later
+layers combine such units, which is how the ReLU and tanh networks fit xor. The identity-activation network
+collapses to $w_1x_1+w_2x_2+b$, which is additive, and it failed on xor just as the stumps do.
+
+
+\section*{Problem 3: a two-layer attention circuit, built by hand}
+
+\subsection*{3.1 Scaled Dot-Product Attention}
+
+We implement scaled dot-product attention for $Q, K \in \mathbb{R}^{T \times D_K}$ and $V \in \mathbb{R}^{T \times D}$ as
+\[
+S = \frac{QK^\top}{\sqrt{D_K}}, \qquad
+P = \mathrm{softmax}(S + M), \qquad
+X_{\text{out}} = X + PV,
+\]
+where the causal mask sets $M_{ij} = -\infty$ for $j > i$ and $0$ otherwise, and each row of $S + M$ is shifted by its row maximum prior to exponentiation for numerical stability.
+
+Running the provided checks on \texttt{attention\_heads.py} gives:
+\begin{itemize}[nosep]
+    \item 2-token sanity check:
+    \[
+    P_{\text{no mask}} = \begin{bmatrix} 0.731 & 0.269 \\ 0.500 & 0.500 \end{bmatrix},
+    \qquad
+    P_{\text{causal}} = \begin{bmatrix} 1.000 & 0.000 \\ 0.500 & 0.500 \end{bmatrix}.
+    \]
+    \item Random 5-token layer test: residual output shape $(5, 52)$, row sums of $P$ equal to $[1., 1., 1., 1., 1.]$, and output checksum $241.3585$.
+\end{itemize}
+
+\subsection*{3.2 Bigram Baseline}
+
+Fitting the add-one smoothed bigram model on the repeated-sequence data produces:
+\begin{itemize}[nosep]
+    \item Selected transition probabilities: $A[1, 1] = 0.00022$, $A[1, 2] = 0.09801$, and $A[0, 0] = 0.00020$.
+    \item Second-half performance: accuracy $= 0.089$, mean probability assigned to the true next token $= 0.091$ (matching $1/11 \approx 0.091$).
+\end{itemize}
+
+Each sequence consists of \texttt{BOS} ($0$) followed by a random permutation of distinct letters repeated twice, so no token ever transitions to itself and \texttt{BOS} never appears after position $0$. Those transitions therefore have zero empirical count and only show tiny positive values ($\approx 0.0002$) because of add-one smoothing, while the 11 valid transitions from any letter are roughly uniform around $1/11 \approx 0.091$. Because a bigram model only conditions on the single immediately preceding token, it has no access to the first half of the sequence and cannot do better than uniform guessing among the 11 remaining letters.
+
+\subsection*{3.3 Previous-Token Head (Layer 1)}
+
+\begin{enumerate}[label=(\alph*)]
+    \item On the test sequence $[0, 11, 3, 9, 5, 1, 12, 11, 3, 9, 5, 1, 12]$, the Layer 1 attention matrix matches the ideal previous-token shift pattern to machine precision:
+    \[
+    \max \lvert P_1 - P_{\text{prev}} \rvert = 1.08 \times 10^{-11}.
+    \]
+    Decoding the \texttt{PREV} slice of the residual stream confirms that every position stores the exact identity of the previous token (\texttt{True}).
+
+    \item When the \texttt{POS} block is zeroed out, row $4$ of $P_1$ becomes
+    \[
+    P_1[4, :6] = [0.2,\; 0.2,\; 0.2,\; 0.2,\; 0.2,\; 0.0].
+    \]
+    Layer 1 forms its queries and keys exclusively from the positional encoding slice. Removing \texttt{POS} sets all queries and keys to zero, so every unmasked position $j \le t$ receives an identical score of $0$ and softmax distributes attention uniformly across all $t + 1$ prefix tokens (at $t = 4$, each of the 5 causal positions gets weight $1/5 = 0.2$). Without positional encodings, self-attention is permutation-equivariant and has no way to distinguish position $t - 1$ from any other earlier position.
+\end{enumerate}
+
+\subsection*{3.4 Match-and-Copy Head (Layer 2) and the Role of \texttt{BOS}}
+
+To complete the induction circuit, the Layer 2 head projects the current token into the query, the Layer 1 \texttt{PREV} block into the key, and copies the attended token into \texttt{OUT}:
+\[
+W_Q[\text{TOK}, :] = \beta I_V, \qquad
+W_K[\text{PREV}, :] = I_V, \qquad
+W_V[\text{TOK}, \text{OUT}] = I_V,
+\]
+with all other entries equal to $0$.
+
+\begin{enumerate}[label=(\alph*)]
+    \item Composing Layer 1 and Layer 2 with $\beta = 100$ achieves second-half accuracy $= 1.000$ and mean probability of the correct token $= 1.000$. At any position $t$ in the second half holding token $x_t$, the query $q_t = \beta\,e_{x_t}$ matches the key at the earlier position $j$ whose \texttt{PREV} block equals $x_t$ (meaning $x_{j-1} = x_t$). Layer 2 then focuses its attention weight on position $j$ and writes its token $x_j$—the exact token that followed $x_t$ in the first half—into the \texttt{OUT} block at position $t$.
+
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{attention_patterns.pdf}
+    \caption{Attention patterns for Layer 1 (previous-token head, left) and Layer 2 (match-and-copy head, right) at $\beta = 100$.}
+    \end{figure}
+
+    \item Removing the leading \texttt{BOS} token drops overall second-half accuracy from $1.000$ to $0.800$, with per-position accuracy across $t = 6, \dots, 10$ equal to $[0.,\; 1.,\; 1.,\; 1.,\; 1.]$. Position $t = 6$ (the first repeated token $a_1$, which should predict $a_2$) fails on every sequence. On the example $[9, 12, 5, 8, 6, 1, 9, 12, 5, 8, 6, 1]$, row $6$ of $P_2$ is
+    \[
+    P_2[6, :7] = [0.5,\; 0.5,\; 0.,\; 0.,\; 0.,\; 0.,\; 0.].
+    \]
+    Without \texttt{BOS}, position $0$ holds $a_1$ and has no earlier token to attend to, so causal masking forces $P^{(1)}_{0,0} = 1$. As a result, position $0$ writes $a_1$ into its own \texttt{PREV} block with exact weight $1$. Meanwhile, position $1$ (holding $a_2$) attends to position $0$ with weight $P^{(1)}_{1,0} = 1 - \epsilon < 1$ (leaving a tiny residual weight $\epsilon > 0$ on itself), writing $a_1$ into its \texttt{PREV} block with weight $1 - \epsilon$.
+
+    In Layer 2, position $t = 6$ queries for $a_1$ and matches both position $0$ and position $1$ nearly equally ($\approx 0.5$ each), blending $a_1$ (from position $0$) and $a_2$ (from position $1$) in \texttt{OUT}. Because $1 > 1 - \epsilon$, position $0$ gets a strictly larger query--key dot product than position $1$ (and position $6$ itself also contributes a tiny positive weight on $a_1$), so \texttt{OUT}[6] assigns strictly more mass to $a_1$ than to $a_2$. Taking \texttt{argmax} therefore predicts $a_1$ instead of $a_2$ on $100\%$ of sequences. Including \texttt{BOS} at position $0$ prevents this collision: $a_1$ shifts to position $1$, position $0$ only writes \texttt{BOS} into its \texttt{PREV} block, and position $2$ (holding $a_2$) is the unique position whose \texttt{PREV} block contains $a_1$.
+\end{enumerate}
+
+\subsection*{3.5 Effect of Sharpness $\beta$ and Length Generalization}
+
+\begin{enumerate}[label=(\alph*)]
+    \item At position $t = 6$, causal attention considers $7$ positions ($j = 0, \dots, 6$). Only $j = 5$ matches the previous-position query, giving a scaled score of $\beta / \sqrt{T}$ (with $T = 13$), while the other $6$ positions score $0$. The exact Layer 1 attention weight on the previous token is therefore
+    \[
+    P_1[6, 5] = \frac{e^{\beta / \sqrt{T}}}{e^{\beta / \sqrt{T}} + 6}.
+    \]
+    Table~\ref{tab:beta} compares the measured values against this closed-form expression across $\beta \in \{1, 3, 10, 20, 30, 100\}$.
+
+    \begin{table}[H]
+    \centering
+    \begin{tabular}{@{}rcccc@{}}
+    \toprule
+    $\beta$ & Accuracy & Mean Prob & $P_1[6, 5]$ & Formula \\
+    \midrule
+    1 & 0.000 & 0.106 & 0.1803 & 0.1803 \\
+    3 & 0.000 & 0.126 & 0.2769 & 0.2769 \\
+    10 & 1.000 & 0.486 & 0.7275 & 0.7275 \\
+    20 & 1.000 & 0.962 & 0.9771 & 0.9771 \\
+    30 & 1.000 & 0.998 & 0.9985 & 0.9985 \\
+    100 & 1.000 & 1.000 & 1.0000 & 1.0000 \\
+    \bottomrule
+    \end{tabular}
+    \caption{Circuit accuracy, mean probability of the correct token, and Layer 1 weight $P_1[6,5]$ as a function of $\beta$.}
+    \label{tab:beta}
+    \end{table}
+
+    The empirical $P_1[6, 5]$ matches the formula to all four decimal places. At low $\beta$ ($1$ and $3$), attention in both layers is too spread out across non-matching tokens, so noise overwhelms the copied signal ($0\%$ accuracy). At $\beta = 10$, accuracy jumps directly to $1.000$ even though the mean probability is only $0.486$: \texttt{argmax} only needs the correct token's score to exceed every distractor token, even when substantial probability mass is still leaking onto other positions. Raising $\beta$ further ($20, 30, 100$) sharpens both softmax distributions until nearly all weight concentrates on the exact match and mean probability approaches $1.000$.
+
+    \item Evaluating the exact same fixed weights on sequences with half-lengths $L \in \{2, 4, 6\}$ gives:
+    \begin{itemize}[nosep]
+        \item $L = 2$: accuracy $= 1.000$,
+        \item $L = 4$: accuracy $= 1.000$,
+        \item $L = 6$: accuracy $= 1.000$.
+    \end{itemize}
+    The circuit generalizes cleanly across lengths without modifying any weights because it implements an algorithmic lookup rather than memorizing fixed repetition offsets. Layer 1 only checks the local offset $t - 1$, and Layer 2 matches tokens strictly by content (\texttt{TOK} against \texttt{PREV}) regardless of how far back the first occurrence appeared. As long as the total sequence length $2L + 1$ stays within the maximum context window $T$ covered by the positional encoding block, the same weights copy the repeated half with $100\%$ accuracy.
+\end{enumerate}
+
+\end{document}

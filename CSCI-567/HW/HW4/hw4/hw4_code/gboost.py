@@ -114,8 +114,9 @@ def neg_gradient(f, y):
     """r_i = - d/df log(1 + exp(-y_i f)) at f = f_i (your formula from 2.1): the residual
     between the 0/1 label and the predicted probability sigma(f_i).
     Must not overflow for large |f|."""
-    # TODO: implement
-    raise NotImplementedError
+    a = y * f
+    e = np.exp(-np.abs(a))
+    return np.where(a >= 0, y * e / (1+e), y / (1+e))
 
 
 def boost(X, y, rounds, nu):
@@ -127,8 +128,17 @@ def boost(X, y, rounds, nu):
       2. h_b = fit_stump(X, r): a stump fit to the residuals by least squares;
       3. f_b = f_{b-1} + nu * h_b   (use stump_predict).
     Return (f0, stumps): the constant and the list of the stumps h_b."""
-    # TODO: implement
-    raise NotImplementedError
+    n_plus = np.sum(y == 1)
+    n_minus = np.sum(y == -1)
+    f0 = np.log(n_plus / n_minus)
+    f = np.full(len(y), f0)
+    stumps = []
+    for _ in range(rounds):
+        residuals = neg_gradient(f, y)
+        stump = fit_stump(X, residuals)
+        stumps.append(stump)
+        f = f + nu * stump_predict(stump, X)
+    return (f0, stumps)
 
 
 def staged_scores(f0, stumps, nu, X):
