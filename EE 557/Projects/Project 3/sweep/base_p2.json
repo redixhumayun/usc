@@ -1,0 +1,1 @@
+{"fetch": 4, "decode": 4, "issue": 4, "commit": 4, "lp": 2048, "btb": 4096, "btb_tag": 16, "lq": 64, "sq": 64, "ialu": 2, "imul": 1, "fpalu": 2, "fpmul": 1, "memport": 2, "l1i_kb": 64, "l1i_assoc": 8, "l1d_kb": 32, "l1d_assoc": 8, "l2_kb": 512, "l2_assoc": 8}

@@ -1,0 +1,19 @@
+phase,id,reason
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp3_i64k8_d512k8_l22048k8,area 45.1 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp3_i64k8_d512k16_l22048k8,area 45.2 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp3_i64k8_d1024k8_l22048k8,area 53.5 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp3_i64k8_d1024k16_l22048k8,area 53.6 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d32k8_l22048k8,area 54.5 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d32k16_l22048k8,area 54.5 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d64k8_l22048k8,area 55.3 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d64k16_l22048k8,area 55.3 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d128k8_l22048k8,area 56.9 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d128k16_l22048k8,area 56.9 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d256k8_l22048k8,area 60.1 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d256k16_l22048k8,area 60.1 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d512k8_l22048k8,area 66.4 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d512k16_l22048k8,area 66.4 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d1024k8_l21024k8,area 53.8 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d1024k8_l22048k8,area 78.9 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d1024k16_l21024k8,area 53.9 mm2 > 45
+Phase 2b,w12-8-8-4_bp2048_btb4096t16_lsq64-64_fu8-1-2-1_mp4_i64k8_d1024k16_l22048k8,area 79.0 mm2 > 45

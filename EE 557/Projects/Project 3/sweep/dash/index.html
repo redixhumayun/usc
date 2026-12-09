@@ -1,0 +1,328 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.p3{display:grid;gap:var(--cds-gap-xl)}
+.p3 h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.15;margin:0}
+.p3 h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.p3 .sub{color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md);max-width:75ch}
+.p3 .lede{margin:6px 0 0;max-width:75ch}
+.p3 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:var(--cds-gap-md)}
+.p3 .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.p3 .kl{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.p3 .kv{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+.p3 .kc{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.p3 .good{color:var(--color-ok)}
+.p3 .meter{height:8px;background:var(--cds-chart-grid);border-radius:4px;margin-top:8px;overflow:hidden}
+.p3 .meter>i{display:block;height:100%;background:var(--cds-chart-muted)}
+.p3 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-lg)}
+.p3 .fig{position:relative;min-height:340px}
+.p3 .fig svg{display:block;width:100%}
+.p3 .fig text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.p3 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px}
+.p3 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.p3 .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);max-width:300px;overflow-wrap:anywhere;z-index:2}
+.p3 .scroll{overflow-x:auto}
+.p3 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.p3 th,.p3 td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.p3 th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.p3 th.l,.p3 td.l{text-align:left}
+.p3 td.cfg{font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:normal;overflow-wrap:anywhere;min-width:18em;text-align:left}
+.p3 td.note{white-space:normal;min-width:16em;text-align:left}
+.p3 tr.hi td{background:color-mix(in srgb,var(--color-ok) 10%,transparent)}
+.p3 .knobs{display:grid;gap:2px}
+.p3 .krow{display:grid;grid-template-columns:minmax(8em,13em) 5em minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--color-border-line)}
+.p3 .krow .kn{font-size:var(--cds-font-size-body)}
+.p3 .krow .kb{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.p3 .chips{display:flex;flex-wrap:wrap;gap:4px}
+.p3 .chip{font-size:12px;font-variant-numeric:tabular-nums;border:1px solid var(--color-border-line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.p3 .chip.up{border-color:var(--color-ok);color:var(--color-ok)}
+.p3 .chip.down{border-color:var(--color-bad);color:var(--color-bad)}
+.p3 .chip.crash{border-style:dashed;color:var(--color-fg-muted)}
+.p3 pre{background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:4px 0 12px}
+.p3 details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+@media (max-width:600px){.p3 .krow{grid-template-columns:1fr 4em}.p3 .krow .chips{grid-column:1/-1}}
+</style>
+
+<div class="p3">
+  <header id="top">
+    <h1>EE 557 Project 3: design-space sweep</h1>
+    <p class="lede">The best design reaches <b data-draw="bestMips" data-source="report" data-field="overall_mips" data-where="role=Best%20design">—</b> MIPS overall, <b data-draw="gainBase" data-source="summary" data-field="gain_vs_baseline" data-row="0">—</b>× the PDF example command and <b data-draw="gainEst" data-source="summary" data-field="gain_vs_estimator" data-row="0">—</b>% above the estimator's own default, while using only <b data-draw="areaUsed" data-source="report" data-field="area_mm2" data-where="role=Best%20design">—</b> of the 45 mm² allowed. Performance stops improving well before the budget runs out.</p>
+  </header>
+
+  <section class="kpis" id="kpis">
+    <div class="card"><div class="kl">Best overall MIPS (exact, from simTicks)</div><div class="kv" data-draw="k1" data-source="report" data-field="overall_mips" data-where="role=Best%20design">—</div><div class="kc">From stats.txt simSeconds: <span data-draw="k1p" data-source="report" data-field="overall_mips_printed" data-where="role=Best%20design">—</span></div></div>
+    <div class="card"><div class="kl">PDF example command</div><div class="kv" data-draw="k2" data-source="report" data-field="overall_mips" data-where="role=Baseline%20(PDF%20command)">—</div><div class="kc">The starting point the project hands out</div></div>
+    <div class="card"><div class="kl">Area used (budget 45 mm²)</div><div class="kv" data-draw="k3" data-source="report" data-field="area_mm2" data-where="role=Best%20design">—</div><div class="meter" data-draw="m3"></div></div>
+    <div class="card"><div class="kl">Transistors, millions (budget 450)</div><div class="kv" data-draw="k4" data-source="report" data-field="transistors_M" data-where="role=Best%20design">—</div><div class="meter" data-draw="m4"></div></div>
+    <div class="card"><div class="kl">Designs simulated</div><div class="kv" data-draw="k5" data-source="summary" data-field="ran" data-row="0">—</div><div class="kc"><span data-draw="k5r" data-source="summary" data-field="rejected" data-row="0">—</span> rejected as over budget, <span data-draw="k5c" data-source="summary" data-field="crashed" data-row="0">—</span> crashed in gem5</div></div>
+  </section>
+
+  <section class="two">
+    <div class="card" id="scatter">
+      <h2>Spending more area stopped buying performance</h2>
+      <p class="sub">Every simulated design, by area and overall MIPS, coloured by memory-port count. The best designs cluster at the top-left; the 45 mm² limit is far to the right.</p>
+      <div class="fig" data-draw="scatter" data-source="designs"></div>
+      <div class="legend" data-draw="scatterLegend"></div>
+    </div>
+    <div class="card" id="reportbars">
+      <h2>Each iteration's MIPS on each benchmark</h2>
+      <p class="sub">The designs for the report's bar chart. MC and CRf gained most; EM5 (a chain of dependent multiplies) stays the slowest.</p>
+      <div class="fig" data-draw="bars" data-source="report"></div>
+      <div class="legend" data-draw="barsLegend"></div>
+    </div>
+  </section>
+
+  <section class="card" id="report">
+    <h2>The report's designs</h2>
+    <p class="sub">The path from the starting config to the best design. Every row is an actual gem5 run with stats.txt and config.ini kept for submission.</p>
+    <div class="scroll">
+      <table data-source="report" data-row-key="role">
+        <thead><tr><th class="l" data-field="role">Design</th><th data-field="overall_mips">Overall</th><th data-field="CCe_mips">CCe</th><th data-field="CRf_mips">CRf</th><th data-field="EM5_mips">EM5</th><th data-field="MC_mips">MC</th><th data-field="area_mm2">Area mm²</th><th data-field="transistors_M">Trans. (M)</th><th class="l" data-field="what_changed">What changed and why it helped</th></tr></thead>
+        <tbody data-draw="reportRows"></tbody>
+      </table>
+    </div>
+    <details id="commands"><summary>gem5 command for each design</summary><div data-draw="cmds" data-source="report"></div></details>
+  </section>
+
+  <section class="card" id="sens">
+    <h2>Which knobs still matter at the best design</h2>
+    <p class="sub">Each knob moved one or two steps from the best design while the rest stay fixed. Chips show that value and the change in overall MIPS; green is better, red is worse, a dashed chip means gem5 crashed.</p>
+    <div class="knobs" data-draw="knobs" data-source="sensitivity"></div>
+  </section>
+
+  <section class="card" id="topdesigns">
+    <h2>Top 15 designs</h2>
+    <p class="sub">Ranked by exact overall MIPS. Design ids read: widths fetch-decode-issue-commit, predictor table, BTB entries and tag bits, LQ-SQ, units (int ALU-int mult-FP ALU-FP mult), memory ports, L1I, L1D and L2 size and associativity.</p>
+    <div class="scroll">
+      <table data-source="designs" data-row-key="id">
+        <thead><tr><th>#</th><th data-field="overall_mips">Overall</th><th data-field="CCe_mips">CCe</th><th data-field="CRf_mips">CRf</th><th data-field="EM5_mips">EM5</th><th data-field="MC_mips">MC</th><th data-field="area_mm2">Area mm²</th><th class="l" data-field="phase">Found in</th><th class="l" data-field="id">Design id</th></tr></thead>
+        <tbody data-draw="topRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="phases">
+    <h2>How the sweep went, phase by phase</h2>
+    <p class="sub">Phase 1 moved one knob at a time; Phase 2 swept grids over the knobs that mattered; Phase 3 hill-climbed from the best design until no neighbour improved.</p>
+    <div class="scroll">
+      <table data-source="phases" data-row-key="phase">
+        <thead><tr><th class="l" data-field="phase">Phase</th><th data-field="ran">Designs run</th><th data-field="crashed">Crashed</th><th data-field="best_overall_mips">Best overall MIPS</th></tr></thead>
+        <tbody data-draw="phaseRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="card" id="thrown">
+    <summary>Thrown away: over-budget and crashed designs</summary>
+    <p class="sub">Over-budget designs were rejected by the estimator check before they ran. All crashes were gem5's skid-buffer assertion, which fires whenever decode width exceeds fetch width.</p>
+    <div class="scroll">
+      <table data-source="rejected" data-row-key="id">
+        <thead><tr><th class="l" data-field="phase">Phase</th><th class="l" data-field="reason">Reason</th><th class="l" data-field="id">Design id</th></tr></thead>
+        <tbody data-draw="rejRows"></tbody>
+      </table>
+    </div>
+    <div class="scroll">
+      <table data-source="designs" data-row-key="id">
+        <thead><tr><th class="l" data-field="phase">Phase</th><th class="l" data-field="error">gem5 error</th><th class="l" data-field="id">Design id</th></tr></thead>
+        <tbody data-draw="crashRows"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<script>
+{
+  const num = (v) => (v === '' || v == null ? null : +v);
+  const f1 = d3.format(',.1f');
+  dash.calc('summary', {
+    title: 'Headline comparisons',
+    description: 'Best design vs the PDF example and the estimator default, plus design counts.',
+    inputs: ['report', 'designs', 'rejected'],
+    fn: (report, designs, rejected) => {
+      const get = (role) => report.find((r) => r.role === role);
+      const best = get('Best design'), base = get('Baseline (PDF command)'), est = get('Iteration 1');
+      if (!best || !base || !est) return [];
+      return [{
+        gain_vs_baseline: Math.round((+best.overall_mips / +base.overall_mips) * 100) / 100,
+        gain_vs_estimator: Math.round((+best.overall_mips / +est.overall_mips - 1) * 1000) / 10,
+        ran: designs.filter((d) => d.status === 'ran').length,
+        crashed: designs.filter((d) => d.status !== 'ran').length,
+        rejected: rejected.length,
+      }];
+    },
+  });
+
+  const val = (src, pick, fmt) => (el) => {
+    const d = dash.data(src);
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const row = pick(d.data);
+    el.textContent = row == null ? '—' : fmt(row);
+  };
+  const bestRow = (rows) => rows.find((r) => r.role === 'Best design');
+  const baseRow = (rows) => rows.find((r) => r.role === 'Baseline (PDF command)');
+  dash.draw('bestMips', val('report', bestRow, (r) => f1(+r.overall_mips)));
+  dash.draw('k1', val('report', bestRow, (r) => f1(+r.overall_mips)));
+  dash.draw('k1p', val('report', bestRow, (r) => f1(+r.overall_mips_printed)));
+  dash.draw('k2', val('report', baseRow, (r) => f1(+r.overall_mips)));
+  dash.draw('areaUsed', val('report', bestRow, (r) => (+r.area_mm2).toFixed(1) + ' mm²'));
+  dash.draw('k3', val('report', bestRow, (r) => (+r.area_mm2).toFixed(1) + ' mm²'));
+  dash.draw('k4', val('report', bestRow, (r) => (+r.transistors_M).toFixed(1)));
+  dash.draw('gainBase', val('summary', (s) => s[0], (r) => r.gain_vs_baseline.toFixed(2)));
+  dash.draw('gainEst', val('summary', (s) => s[0], (r) => r.gain_vs_estimator.toFixed(1)));
+  dash.draw('k5', val('summary', (s) => s[0], (r) => String(r.ran)));
+  dash.draw('k5r', val('summary', (s) => s[0], (r) => String(r.rejected)));
+  dash.draw('k5c', val('summary', (s) => s[0], (r) => String(r.crashed)));
+  const meter = (field, budget) => (el) => {
+    const d = dash.data('report'); const r = d.status === 'ok' ? bestRow(d.data) : null;
+    el.replaceChildren();
+    if (!r) return;
+    const i = document.createElement('i'); i.style.width = Math.min(100, (100 * +r[field]) / budget) + '%'; el.append(i);
+  };
+  dash.draw('m3', meter('area_mm2', 45));
+  dash.draw('m4', meter('transistors_M', 450));
+
+  // Scatter: area vs overall MIPS
+  dash.draw('scatter', (el) => {
+    const d = dash.data('designs');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Could not load the design results.' : '—'; return; }
+    const rows = d.data.filter((r) => r.status === 'ran').map((r) => ({ ...r, a: +r.area_mm2, y: +r.overall_mips, mp: +r.memport }));
+    const W = el.clientWidth, H = Math.max(340, Math.min(440, W * 0.7)), m = { t: 12, r: 14, b: 38, l: 52 };
+    const x = d3.scaleLinear().domain([0, 46]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.y)).nice().range([H - m.b, m.t]);
+    const ports = [...new Set(rows.map((r) => r.mp))].sort((a, b) => a - b);
+    const col = (p) => dash.colors[ports.indexOf(p) % dash.colors.length];
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img').attr('aria-label', 'Scatter of every design: area in square millimetres against overall MIPS');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 520 ? 5 : 9).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(d3.format(',')));
+    svg.selectAll('.domain,.tick line').style('stroke', 'var(--cds-chart-axis)');
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Area (mm²)');
+    svg.append('line').attr('x1', x(45)).attr('x2', x(45)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-status-critical)').style('stroke-dasharray', '4 3');
+    svg.append('text').attr('x', x(45) - 4).attr('y', m.t + 10).attr('text-anchor', 'end').text('45 mm² limit');
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.a)).attr('cy', (r) => y(r.y)).attr('r', (r) => (r.role ? 6 : 3.2))
+      .style('fill', (r) => col(r.mp)).style('fill-opacity', (r) => (r.role ? 1 : 0.55))
+      .style('stroke', (r) => (r.role ? 'var(--color-fg)' : 'none')).style('stroke-width', 1.5)
+      .on('pointerenter pointermove', (ev, r) => {
+        tip.hidden = false;
+        tip.textContent = `${r.role ? r.role + ' · ' : ''}${f1(r.y)} MIPS · ${r.a.toFixed(1)} mm² · ${r.mp} ports · ${r.phase}\n${r.id}`;
+        const [px, py] = d3.pointer(ev, el); tip.style.left = Math.min(px + 10, W - 300) + 'px'; tip.style.top = py + 12 + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    const lab = rows.filter((r) => r.role);
+    svg.append('g').selectAll('text').data(lab).join('text').attr('x', (r) => x(r.a) + 9).attr('y', (r) => y(r.y) + 4)
+      .text((r) => r.role.replace(' (PDF command)', '')).style('fill', 'var(--color-fg)').style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', '4px');
+  });
+  dash.draw('scatterLegend', (el) => {
+    const d = dash.data('designs'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    const ports = [...new Set(d.data.filter((r) => r.status === 'ran').map((r) => +r.memport))].sort((a, b) => a - b);
+    ports.forEach((p, i) => { const s = document.createElement('span'); const dot = document.createElement('i'); dot.style.background = dash.colors[i % dash.colors.length]; s.append(dot, `${p} memory port${p > 1 ? 's' : ''}`); el.append(s); });
+    const s = document.createElement('span'); s.textContent = 'Outlined: designs in the report'; el.append(s);
+  });
+
+  // Grouped bars: report designs x benchmarks
+  const benches = ['CCe', 'CRf', 'EM5', 'MC', 'overall'];
+  dash.draw('bars', (el) => {
+    const d = dash.data('report'); el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Could not load the report designs.' : '—'; return; }
+    const rows = [...d.data].sort((a, b) => +a.order - +b.order);
+    const W = el.clientWidth, H = Math.max(340, Math.min(440, W * 0.7)), m = { t: 12, r: 8, b: 30, l: 52 };
+    const x0 = d3.scaleBand().domain(benches).range([m.l, W - m.r]).paddingInner(0.22);
+    const x1 = d3.scaleBand().domain(rows.map((r) => r.role)).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => d3.max(benches, (b) => +r[b + '_mips']))]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img').attr('aria-label', 'Grouped bars: MIPS of each report design on each benchmark and overall');
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(d3.format(',')).tickSize(-(W - m.l - m.r)))
+      .call((g) => g.selectAll('.tick line').style('stroke', 'var(--cds-chart-grid)')).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickFormat((b) => (b === 'overall' ? 'Overall' : b)).tickSizeOuter(0))
+      .call((g) => g.selectAll('.domain,.tick line').style('stroke', 'var(--cds-chart-axis)'));
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+    const g = svg.append('g').selectAll('g').data(benches).join('g').attr('transform', (b) => `translate(${x0(b)},0)`);
+    g.selectAll('rect').data((b) => rows.map((r) => ({ b, r, v: +r[b + '_mips'] }))).join('rect')
+      .attr('x', (p) => x1(p.r.role)).attr('width', x1.bandwidth()).attr('y', (p) => y(p.v)).attr('height', (p) => y(0) - y(p.v))
+      .style('fill', (p) => dash.colors[rows.indexOf(p.r) % dash.colors.length])
+      .on('pointerenter pointermove', (ev, p) => {
+        tip.hidden = false; tip.textContent = `${p.r.role} · ${p.b === 'overall' ? 'Overall' : p.b}: ${f1(p.v)} MIPS`;
+        const [px, py] = d3.pointer(ev, el); tip.style.left = Math.min(px + 10, W - 220) + 'px'; tip.style.top = py + 12 + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+  dash.draw('barsLegend', (el) => {
+    const d = dash.data('report'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    [...d.data].sort((a, b) => +a.order - +b.order).forEach((r, i) => { const s = document.createElement('span'); const dot = document.createElement('i'); dot.style.background = dash.colors[i % dash.colors.length]; s.append(dot, r.role); el.append(s); });
+  });
+
+  const td = (text, cls) => { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; };
+  dash.draw('reportRows', (el) => {
+    const d = dash.data('report'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    [...d.data].sort((a, b) => +a.order - +b.order).forEach((r) => {
+      const tr = document.createElement('tr'); if (r.role === 'Best design') tr.className = 'hi';
+      tr.append(td(r.role, 'l'), td(f1(+r.overall_mips)), td(f1(+r.CCe_mips)), td(f1(+r.CRf_mips)), td(f1(+r.EM5_mips)), td(f1(+r.MC_mips)),
+        td((+r.area_mm2).toFixed(1)), td((+r.transistors_M).toFixed(1)), td(r.what_changed, 'note'));
+      el.append(tr);
+    });
+  });
+  dash.draw('cmds', (el) => {
+    const d = dash.data('report'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    [...d.data].sort((a, b) => +a.order - +b.order).forEach((r) => {
+      const h = document.createElement('div'); h.textContent = r.role; h.style.fontWeight = '600';
+      const p = document.createElement('pre'); p.textContent = r.command;
+      p.dataset.source = 'report'; p.dataset.field = 'command'; p.dataset.where = 'role=' + encodeURIComponent(r.role);
+      el.append(h, p);
+    });
+  });
+
+  const KNOB = { fetch: 'Fetch width', decode: 'Decode width', issue: 'Issue width', commit: 'Commit width', lp: 'Local predictor entries', btb: 'BTB entries', btb_tag: 'BTB tag bits', lq: 'Load queue entries', sq: 'Store queue entries', ialu: 'Integer ALUs', imul: 'Integer mult/div units', fpalu: 'FP ALUs', fpmul: 'FP mult/div units', memport: 'Memory ports', l1i_kb: 'L1I size (kB)', l1i_assoc: 'L1I ways', l1d_kb: 'L1D size (kB)', l1d_assoc: 'L1D ways', l2_kb: 'L2 size (kB)', l2_assoc: 'L2 ways' };
+  dash.draw('knobs', (el) => {
+    const d = dash.data('sensitivity'); el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Could not load the sensitivity data.' : '—'; return; }
+    const groups = d3.groups(d.data, (r) => r.knob);
+    groups.forEach(([k, rs]) => {
+      const row = document.createElement('div'); row.className = 'krow';
+      const n = document.createElement('div'); n.className = 'kn'; n.textContent = KNOB[k] || k;
+      const b = document.createElement('div'); b.className = 'kb'; b.textContent = 'best ' + rs[0].best_value;
+      const chips = document.createElement('div'); chips.className = 'chips';
+      [...rs].sort((a, b2) => a.value - b2.value).forEach((r) => {
+        const c = document.createElement('span');
+        if (r.status !== 'ran') { c.className = 'chip crash'; c.textContent = `${r.value}: crash`; }
+        else {
+          const dp = r.delta_pct; c.className = 'chip' + (dp > 0.01 ? ' up' : dp < -0.01 ? ' down' : '');
+          c.textContent = `${r.value}: ${dp > 0 ? '+' : ''}${dp.toFixed(2)}%`;
+          c.dataset.source = 'sensitivity'; c.dataset.field = 'delta_pct'; c.dataset.row = String(d.data.indexOf(r));
+        }
+        chips.append(c);
+      });
+      row.append(n, b, chips); el.append(row);
+    });
+  });
+
+  dash.draw('topRows', (el) => {
+    const d = dash.data('designs'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.filter((r) => r.status === 'ran').sort((a, b) => +b.overall_mips - +a.overall_mips).slice(0, 15).forEach((r, i) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id); if (r.role === 'Best design') tr.className = 'hi';
+      tr.append(td(String(i + 1)), td(f1(+r.overall_mips)), td(f1(+r.CCe_mips)), td(f1(+r.CRf_mips)), td(f1(+r.EM5_mips)), td(f1(+r.MC_mips)), td((+r.area_mm2).toFixed(1)), td(r.phase, 'l'), td(r.id, 'cfg'));
+      el.append(tr);
+    });
+  });
+  dash.draw('phaseRows', (el) => {
+    const d = dash.data('phases'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => { const tr = document.createElement('tr'); tr.append(td(r.phase, 'l'), td(String(r.ran)), td(String(r.crashed)), td(r.best_overall_mips == null ? '—' : f1(r.best_overall_mips))); el.append(tr); });
+  });
+  dash.draw('rejRows', (el) => {
+    const d = dash.data('rejected'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => { const tr = document.createElement('tr'); tr.append(td(r.phase, 'l'), td(r.reason, 'l'), td(r.id, 'cfg')); el.append(tr); });
+  });
+  dash.draw('crashRows', (el) => {
+    const d = dash.data('designs'); el.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.filter((r) => r.status !== 'ran').forEach((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id); tr.append(td(r.phase, 'l'), td(r.error, 'note'), td(r.id, 'cfg')); el.append(tr); });
+  });
+}
+</script>

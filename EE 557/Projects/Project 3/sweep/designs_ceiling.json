@@ -1,0 +1,77 @@
+[
+{
+"id": "w12-8-12-12_bp65536_btb65536t16_lsq256-256_fu16-8-8-8_mp8_i1024k16_d1024k16_l28192k16",
+"params": {
+"fetch": 12,
+"decode": 8,
+"issue": 12,
+"commit": 12,
+"lp": 65536,
+"btb": 65536,
+"btb_tag": 16,
+"lq": 256,
+"sq": 256,
+"ialu": 16,
+"imul": 8,
+"fpalu": 8,
+"fpmul": 8,
+"memport": 8,
+"l1i_kb": 1024,
+"l1i_assoc": 16,
+"l1d_kb": 1024,
+"l1d_assoc": 16,
+"l2_kb": 8192,
+"l2_assoc": 16
+}
+},
+{
+"id": "w12-10-12-12_bp65536_btb65536t16_lsq256-256_fu16-8-8-8_mp8_i1024k16_d1024k16_l28192k16",
+"params": {
+"fetch": 12,
+"decode": 10,
+"issue": 12,
+"commit": 12,
+"lp": 65536,
+"btb": 65536,
+"btb_tag": 16,
+"lq": 256,
+"sq": 256,
+"ialu": 16,
+"imul": 8,
+"fpalu": 8,
+"fpmul": 8,
+"memport": 8,
+"l1i_kb": 1024,
+"l1i_assoc": 16,
+"l1d_kb": 1024,
+"l1d_assoc": 16,
+"l2_kb": 8192,
+"l2_assoc": 16
+}
+},
+{
+"id": "w12-12-12-12_bp65536_btb65536t16_lsq256-256_fu16-8-8-8_mp8_i1024k16_d1024k16_l28192k16",
+"params": {
+"fetch": 12,
+"decode": 12,
+"issue": 12,
+"commit": 12,
+"lp": 65536,
+"btb": 65536,
+"btb_tag": 16,
+"lq": 256,
+"sq": 256,
+"ialu": 16,
+"imul": 8,
+"fpalu": 8,
+"fpmul": 8,
+"memport": 8,
+"l1i_kb": 1024,
+"l1i_assoc": 16,
+"l1d_kb": 1024,
+"l1d_assoc": 16,
+"l2_kb": 8192,
+"l2_assoc": 16
+}
+}
+]

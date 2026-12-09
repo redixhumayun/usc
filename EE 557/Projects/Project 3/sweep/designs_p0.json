@@ -1,0 +1,52 @@
+[
+{
+"id": "w8-8-1-8_bp2048_btb4096t16_lsq32-32_fu6-2-4-2_mp4_i2k1_d8k1_l21024k2",
+"params": {
+"fetch": 8,
+"decode": 8,
+"issue": 1,
+"commit": 8,
+"lp": 2048,
+"btb": 4096,
+"btb_tag": 16,
+"lq": 32,
+"sq": 32,
+"ialu": 6,
+"imul": 2,
+"fpalu": 4,
+"fpmul": 2,
+"memport": 4,
+"l1i_kb": 2,
+"l1i_assoc": 1,
+"l1d_kb": 8,
+"l1d_assoc": 1,
+"l2_kb": 1024,
+"l2_assoc": 2
+}
+},
+{
+"id": "w4-4-4-4_bp2048_btb128t10_lsq32-32_fu2-1-2-1_mp2_i16k2_d32k4_l21024k8",
+"params": {
+"fetch": 4,
+"decode": 4,
+"issue": 4,
+"commit": 4,
+"lp": 2048,
+"btb": 128,
+"btb_tag": 10,
+"lq": 32,
+"sq": 32,
+"ialu": 2,
+"imul": 1,
+"fpalu": 2,
+"fpmul": 1,
+"memport": 2,
+"l1i_kb": 16,
+"l1i_assoc": 2,
+"l1d_kb": 32,
+"l1d_assoc": 4,
+"l2_kb": 1024,
+"l2_assoc": 8
+}
+}
+]
