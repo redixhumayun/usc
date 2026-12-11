@@ -119,3 +119,21 @@
 - **PPO (Proximal Policy Optimization):** Reuse a batch of scored responses for several updates. Once a good response has already become much more likely, PPO stops rewarding further increases on that example.
 - **RLVR (reinforcement learning with verifiable rewards):** A checker scores the response, e.g., whether a math answer is correct or code passes tests. That score supplies the reward.
 - **GRPO (Group Relative Policy Optimization):** Sample several answers to one prompt. Favor answers scoring above the group average and discourage those below it. Tied scores give no learning signal.
+
+## L12: Model safety and reward hacking
+
+- **Goodhart's law.** A proxy can predict success until optimizing it rewards a shortcut. In CoastRunners, collecting bonuses usually earns a boat points as it races. Circling back to collect them repeatedly earns points even if the boat never finishes. Exploiting that gap is **reward hacking**.
+- **RLHF.** A reward model learns to predict human preferences from comparisons. Optimizing its score can amplify its mistakes. A KL penalty makes it costly for the learned policy to move far from the reference policy.
+- **Hallucination.** For “Dr. Okafor was born in ___,” a model can predict a plausible city from similar sentences even if it has no evidence for that person's birthplace. An **intrinsic** hallucination contradicts the source. An **extrinsic** one adds a claim the source cannot verify.
+- **Safety evaluation.** Red-teaming deliberately searches for inputs that expose failures a fixed test set might miss. Training-data extraction is one such failure: a prompt elicits memorized training text, potentially revealing private information.
+
+## What activation probes measure
+
+- Freeze the trained network. Use one layer's activations as inputs to a classifier (the **probe**) trained to predict a label such as part of speech. High accuracy shows that the probe can read the information from that layer. Establishing that the original model uses it requires further evidence.
+- **Selectivity** = real-task accuracy minus control-task accuracy. Give each word type a fixed random label for the control. Two probes scored about 97% on real part-of-speech labels. The MLP also scored 92.8% on random labels, whereas the linear probe scored 71.2%. The linear probe's larger gap gives stronger evidence that its success reflects the representation.
+
+## Autoencoders and sparse features
+
+- An encoder maps an input activation vector $x$ to feature strengths $h$. A decoder combines those features to reconstruct the input as $\hat{x}$. Reconstruction error measures what the code lost.
+- **Superposition.** Multiple features can share the same activation dimensions, so one neuron can respond to several unrelated patterns (**polysemantic**). A sparse autoencoder can learn more feature directions than there are input dimensions. An $\ell_1$ penalty on $h$ encourages each input to use only a few.
+- A **monosemantic** feature responds to one interpretable pattern. In the lecture example, one learned feature activated strongly on Arabic-script tokens.
