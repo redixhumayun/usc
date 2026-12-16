@@ -1,0 +1,25 @@
+% ===========================================================================
+% Section 2: The evidence and its weak points   (~1 page, rubric 25%)
+% Sources: paper Table 1 / Thm 3.1; outline Introduction bullets (leakage);
+% Aditeya's notes S5 (rndC-only metric), S9 (h1 Adam vs h2 SGD).
+% ===========================================================================
+\section{The evidence and its weak points}
+\label{sec:evidence}
+
+\paragraph{Load-bearing evidence.}
+Paper Table~1 compares ERM and \dbat{} on test images where the training shortcut is randomized. In the different-distribution setting, $h_2$ exceeds ERM by 63.0 percentage points on C-MNIST, 36.1 on M/F-D and 8.0 on M/C-D. Theorem~3.1 gives a mechanism in a two-binary-feature setting. Both features predict the training label perfectly, $h_1$ follows one, and the specified auxiliary distribution includes combinations absent from training. Under these assumptions the optimum follows the other feature.
+
+
+\paragraph{What the evidence shows.}
+We reproduce \dbat{}'s substantial improvement over ERM on C-MNIST (\S\ref{sec:results}).
+\todo{Team: what else the evidence convincingly shows.}
+
+\subsection*{Weak points}
+\begin{enumerate}
+  \item \textbf{Only one shortcut is randomized.} A model can pass the test by using the intended feature or any other feature that still tracks the label. High accuracy alone cannot identify which feature $h_2$ learned.
+
+  \item \textbf{Access to the target distribution varies.} In the same-distribution column of paper Table~1, training uses unlabeled examples from the target population. Appendix~D.1 specifies that the auxiliary and evaluation images are distinct. The different-distribution column measures transfer without access to the target population.
+
+  \item \textbf{Optimizer choice complicates our comparison.} Our C-MNIST and decoy experiments use Adam for $h_1$ and SGD for $h_2$. Paper Appendix~D.1 describes AdamW for the synthetic experiments. Running $h_2$ with the same optimizer and $\alpha=0$ would isolate the contribution of disagreement in our setup.
+\end{enumerate}
+\todo{Team: confirm these three points, or edit them.}

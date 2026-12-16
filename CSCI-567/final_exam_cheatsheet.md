@@ -50,7 +50,7 @@
 ## L8: Ensembles and variance
 
 - **Wisdom of crowds:** average $B$ predictions with equal variance $\sigma^2$ and pairwise correlation $\rho$. The mean has variance $\sigma^2[\rho+(1-\rho)/B]$. Independent errors give $\sigma^2/B$; identical errors give no gain. Averaging leaves a shared bias in place.
-- **Bagging:** draw $n$ examples with replacement from the $n$ training points for each model. Fit independently; average predictions or vote. On the interleaving moons, a deep tree fits every training point but changes sharply across resamples. Averaging smooths its boundary. A one-split stump has high bias: averaging similar straight cuts helps less.
+- **Bagging:** draw $n$ examples with replacement for each model. Fit independently, then average predictions or vote. Fully grown trees are sensitive to changes in the training sample (high variance), so bagging stabilizes their predictions. A one-split stump tends to underfit (high bias), so boost stumps to build a more flexible model.
 - **Random forest:** bag trees and offer each split a random subset of features. Different trees can use different strong predictors, lowering error correlation.
 
 ## Boosting: learn what the ensemble missed
@@ -71,7 +71,8 @@
 - **Self-supervision:** the data supply their own targets. For a language model, each prefix is an input and the actual next token is its label. Minimize average $-\log p_\theta(x_t\mid x_{<t})$; assigning more probability to the observed token lowers loss. Sample a token, append it, and repeat to generate text.
 - **RNN:** $h_t=f_\theta(h_{t-1},x_t)$. Each step uses the same weights. To answer a later question about word 81, the final hidden state must retain that word's identity and position through all intervening updates.
 - **Transformer:** keeps a representation at each position. A token's query describes what it seeks; a key describes what a position matches; a value carries the information to mix. All three are learned projections of token representations. Positional information lets the model distinguish word 81 from the same word elsewhere.
-- **Compute attention for position $i$:** score each allowed position $j$ by $s_{ij}=q_i^\top k_j/\sqrt{d_k}$. Softmax across $j$ gives weights summing to 1. Output $o_i=\sum_j w_{ij}v_j$. A causal mask excludes future tokens during next-token prediction. Each head has its own query/key/value projections; concatenate head outputs and project back to the model dimension.
+- **Compute attention for position $i$:** score position $j$ by $s_{ij}=q_i^\top k_j/\sqrt{d_k}$. Softmax over $j$ gives nonnegative weights $w_{ij}$ that sum to 1. Output $o_i=\sum_j w_{ij}v_j$. Each head has its own query/key/value projections; concatenate head outputs and project back to the model dimension.
+- **Causal mask:** allow $j\le i$ and set scores for $j>i$ to $-\infty$ before softmax. Those future tokens get weight zero, so changing them leaves the output at position $i$ unchanged.
 - **Architecture:** an attention layer mixes tokens; a shared feed-forward network transforms each token separately. Residual connections and layer normalization support stacking. Encoder-only models can use both directions; decoder-only language models use a causal mask. Cross-attention in an encoder-decoder takes queries from the decoder and keys/values from the encoder.
 - **Sequence tradeoff:** a fixed-order Markov model estimates next-token probabilities from counts; long contexts are sparse. RNNs share weights but process tokens sequentially. Full attention allows parallel processing of known tokens and a direct path between positions, at the cost of $T^2$ pairwise scores for length $T$. Generation still proceeds one new token at a time.
 
@@ -109,7 +110,7 @@
 
 ## Baseline and entropy
 
-- **Advantage** $A=r-b(s)$ replaces $r$ in the update. With $b=100$, rewards $99,100,101$ give weights $-1,0,+1$. A positive payoff can decrease the chosen action's probability.
+- **Softmax REINFORCE with baseline:** $\Delta\theta=\eta(r(a)-b(s))(e_a-p)$ and $\theta\leftarrow\theta+\Delta\theta$. Here $e_a$ is the one-hot vector for sampled action $a$ and $p$ is the old probability vector. A below-baseline reward decreases the chosen action's probability.
 - **Why the mean gradient stays the same:** at a fixed state, an action-independent baseline contributes $b\sum_i p_i\nabla\log p_i=b\nabla\sum_i p_i=0$. A good baseline reduces variation between sampled updates.
 - **Keep exploring:** maximize $J+\beta H(p)$, where $H(p)=-\sum_i p_i\log p_i$ ranges from 0 (certain) to $\log K$ (uniform). Too little entropy can lock in a lucky arm; too much keeps choosing worse arms.
 
@@ -125,7 +126,7 @@
 - **Goodhart's law.** A proxy can predict success until optimizing it rewards a shortcut. In CoastRunners, collecting bonuses usually earns a boat points as it races. Circling back to collect them repeatedly earns points even if the boat never finishes. Exploiting that gap is **reward hacking**.
 - **RLHF.** A reward model learns to predict human preferences from comparisons. Optimizing its score can amplify its mistakes. A KL penalty makes it costly for the learned policy to move far from the reference policy.
 - **Hallucination.** For “Dr. Okafor was born in ___,” a model can predict a plausible city from similar sentences even if it has no evidence for that person's birthplace. An **intrinsic** hallucination contradicts the source. An **extrinsic** one adds a claim the source cannot verify.
-- **Safety evaluation.** Red-teaming deliberately searches for inputs that expose failures a fixed test set might miss. Training-data extraction is one such failure: a prompt elicits memorized training text, potentially revealing private information.
+- **Safety evaluation.** Red-teaming deliberately searches for inputs that expose failures a fixed test set might miss. Training-data extraction can reveal private training text. **Test:** prompt with the opening words of distinctive training passages. Compare each generated continuation with its source. A long verbatim match beyond the prompt is evidence of memorization.
 
 ## What activation probes measure
 

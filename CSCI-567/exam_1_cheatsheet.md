@@ -1,5 +1,9 @@
 ## Generalization and Hoeffding (L1)
 
+- **IID generalization:** Does the test score estimate performance on fresh samples from the same distribution? Keep test results out of model selection.
+- **External validity (OOD):** Does benchmark performance carry over to the deployment population or context (e.g., a different hospital)?
+- **Data contamination:** Training on test examples can inflate scores through memorization, even if the test set is evaluated only once.
+- **Construct validity:** Does the task measure the claimed capability? A model can ace a reasoning benchmark by exploiting wording cues. A larger test set cannot fix this mismatch.
 - **Test error is an unbiased estimate of $R(f)$ only if $f$ was fixed before the test set $T$ was drawn.** Then each loss on $T$ has mean $R(f)$. Training error is not unbiased ($f$ was fit to $S$).
 - **Hoeffding** (standard form; $Z_i\in[0,1]$ iid, mean $\mu$): $P(|\bar Z-\mu|\ge\epsilon)\le 2e^{-2n\epsilon^2}$. This bounds the bad event (off by at least $\epsilon$).
 - **Complementary form** (good event, "within $\epsilon$"): $P(|\bar Z-\mu|<\epsilon)\ge 1-2e^{-2n\epsilon^2}$.

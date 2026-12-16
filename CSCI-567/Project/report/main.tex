@@ -1,0 +1,76 @@
+\documentclass{article}
+
+% NeurIPS style, single column, 10pt (course guide: "NeurIPS or ICML LaTeX
+% template, single column, 10-11 pt font"). The 2026 style kit was not
+% published at the time of writing, so we use the 2025 kit; the layout is the same.
+% [preprint] = no line numbers, authors shown.
+\usepackage[preprint]{neurips_2025}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{multirow}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
+
+% Replace the "Preprint." footer on page 1 with a course line.
+\makeatletter
+\renewcommand{\@noticestring}{CSCI 567 (Fall 2026) Final Project, University of Southern California.}
+\makeatother
+
+% ---------------------------------------------------------------------------
+% Drafting notes. Set \showtodostrue while drafting; set \showtodosfalse to
+% hide every red note and check the real page count (limit: 4 pages, not
+% counting references and appendix).
+\newif\ifshowtodos
+\showtodosfalse
+\newcommand{\todo}[1]{\ifshowtodos\textcolor{red}{[TODO: #1]}\fi}
+\newcommand{\guide}[1]{\ifshowtodos\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\color{red!70!black}#1}}\par\medskip\fi}
+% ---------------------------------------------------------------------------
+
+\newcommand{\dbat}{D-BAT}
+\newcommand{\dood}{\mathcal{D}_{\text{ood}}}
+\newcommand{\dtest}{\mathcal{D}_{\text{test}}}
+
+\title{Which Features Does D-BAT Learn Under Distribution Shift?}
+
+\author{%
+  Zhanyl Adilkyzy \\ \texttt{adilkyzy@usc.edu} \And
+  Zaid Humayun \\ \texttt{zhumayun@usc.edu} \And
+  Aditeya Kamlesh Prajapati \\ \texttt{aditeyak@usc.edu} \And
+  Shizza Asher \\ \texttt{shizzaas@usc.edu}
+}
+
+\begin{document}
+
+\maketitle
+
+% Optional. The course guide does not ask for an abstract, and it counts
+% toward the 4 pages. Delete this block if space is tight.
+% \begin{abstract}
+% \end{abstract}
+
+\input{sections/01_paper_and_claim}
+\input{sections/02_evidence}
+\input{sections/03_alternative}
+\input{sections/04_design}
+\input{sections/05_results}
+\input{sections/06_discussion}
+
+% ---- Not counted toward the 4-page limit from here on ----
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/appendix}
+
+\end{document}

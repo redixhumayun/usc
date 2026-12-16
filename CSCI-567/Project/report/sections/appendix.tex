@@ -1,0 +1,121 @@
+% ===========================================================================
+% Appendix (not counted toward the 4 pages)
+% Course guide: extra plots, hyperparameters, failed attempts, a link to code
+% (GitHub or Colab), who did what, and how AI tools were used.
+% ===========================================================================
+
+\section{Code}
+\label{app:code}
+Both series build on the \href{https://github.com/mpagli/Agree-to-Disagree}{authors' D-BAT implementation}. Our three Series~1 notebooks contain the training loops and saved evaluation outputs. For Series~2, \texttt{run\_all.sh} runs the reproduction and one-mark experiments, \texttt{run\_marks\_v2.sh} runs the probe and four-mark experiments, and \texttt{run\_target.sh} runs the target-distribution conditions.
+\todo{Add shareable links to both teams of experiments.}
+
+\section{Hyperparameters}
+\label{app:hparams}
+
+\guide{Series 1 settings are read from the code in Shizza's notebooks; Series 2 settings from Aditeya's notes \S4. Check them with each author.}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Training settings. Series~1 uses training batches of 256.}
+  \label{tab:hparams}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lllllc}
+    \toprule
+    Setting & Model & $h_1$ (ERM) & $h_2$ (\dbat{}) & $\alpha$ & Runs \\
+    \midrule
+    S1: C-MNIST & LeNet, 3 input ch. & Adam, lr $5\!\times\!10^{-3}$, 7 ep. & SGD, lr $10^{-3}$, mom.\ 0.8, wd $10^{-4}$, 30 ep. & 2 & 10 \\
+    S1: M/C-D & LeNet (32/56 ch.) & \multicolumn{2}{l}{SGD, mom.\ 0.9, cyclic lr (max $10^{-3}$), wd $10^{-5}$, 50 ep.} & 1 & 5 \\
+    S1: M/F-D & LeNet (fc1 960) & \multicolumn{2}{l}{AdamW, lr $10^{-4}$, wd $10^{-6}$, 50 ep.} & 0.5 & 5 \\
+    S2: decoy & LeNet, 3 input ch. & Adam & SGD ($h_2$, $h_3$) & 2 & 5 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+\todo{Fill in the remaining Series 2 details (learning rates, epochs) from Aditeya's code.}
+
+\section{Additional figures}
+\label{app:figs}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.45\linewidth]{figures/decoy_marks.png}
+  \caption{The five decoy mark patterns, one per class.}
+  \label{fig:marks}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/decoy_examples.png}
+  % Caption from Aditeya's notes, Figure 2:
+  \caption{Series 2 example images. Rows 1--4: training data and the three test sets (label under each image). Rows 5--6: two versions of \dbat{}'s extra unlabeled data.}
+  \label{fig:decoy-examples}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/series1_cmnist_samples.png}
+  \caption{Series 1, C-MNIST $D_2$: test images (digits 0--4, random color) with one random geometric transformation each.}
+  \label{fig:s1-cmnist}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=\linewidth]{figures/series1_mcd_d2.png}
+    \caption{M/C-D, $D_2$ (top half blacked out)}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=\linewidth]{figures/series1_mcd_dtest.png}
+    \caption{M/C-D, $\dtest$}
+  \end{subfigure}
+  \\[4pt]
+  \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=\linewidth]{figures/series1_mfd_d2.png}
+    \caption{M/F-D, $D_2$ (top half blacked out)}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=\linewidth]{figures/series1_mfd_dtest.png}
+    \caption{M/F-D, $\dtest$}
+  \end{subfigure}
+  \caption{Series 1, Dominoes: samples from our new test set $D_2$ and from the paper's test set $\dtest$.}
+  \label{fig:s1-dominoes}
+\end{figure}
+
+\section{Additional results}
+\label{app:extra}
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Series 2, all runs: test accuracy (\%). Means over five seeds with SD where recorded. Chance is 20\%. The key column is rndCM.}
+  \label{tab:series2-full}
+  \begin{tabular}{llccc c}
+    \toprule
+    Model & Extra data \dbat{} sees & Marks & rndC (paper) & rndM & rndCM (digit only) \\
+    \midrule
+    Plain training ($h_1$) & none & 4 & 26.1 & 100.0 & 25.7 \\
+    Probe (no color)       & none & 4 & 100.0 & 48.5 & 49.5 \\
+    Shape-only model       & none & 4 & 99.7 & 99.7 & 99.7 \\
+    \midrule
+    \dbat{} $h_2$ & digits 5--9 (paper) & 0 & $89.1 \pm 4.0$ & -- & $89.1 \pm 4.0$ \\
+    \dbat{} $h_2$ & test images (paper) & 0 & $86.3 \pm 12.9$ & -- & $86.3 \pm 12.9$ \\
+    \midrule
+    \dbat{} $h_2$ & control: coupled    & 1 & $90.4 \pm 2.0$ & 95.4 & $90.1 \pm 2.2$ \\
+    \dbat{} $h_2$ & main: independent   & 1 & $87.1 \pm 2.3$ & 90.0 & $82.8 \pm 2.3$ \\
+    \midrule
+    \dbat{} $h_2$ & control: coupled       & 4 & $89.2 \pm 2.5$  & 95.0 & $\mathbf{88.0 \pm 2.5}$ \\
+    \dbat{} $h_2$ & main: independent      & 4 & $85.1 \pm 2.2$  & 77.8 & $\mathbf{73.7 \pm 2.4}$ \\
+    \dbat{} $h_2$ & target: mark matches   & 4 & $80.2 \pm 13.2$ & 68.4 & $\mathbf{63.7 \pm 7.1}$ \\
+    \dbat{} $h_2$ & target: both scrambled & 4 & $79.4 \pm 11.4$ & 37.7 & $\mathbf{48.0 \pm 3.3}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Source: Aditeya's notes, section 8 ("Other observations").
+Higher $\alpha$ increases mark reliance (1 mark: about 83\% rndCM at $\alpha = 2$, about 74\% at $\alpha = 10$). Ensembles score below $h_2$ alone because they include the color-based $h_1$. $h_3$ lands around 50--60\%.
+\todo{Per-seed values (Aditeya's \S9 asks for them). Failed attempts or changes of plan, if any.}
+
+\section{Contributions}
+Shizza Asher designed and ran Series 1 (new test sets). Aditeya Kamlesh Prajapati designed and ran Series 2 (the decoy experiments). Zaid Humayun and Zhanyl Adilkyzy assembled and wrote the report, merging the two series. \todo{Confirm with the team.}
+
+\section{Use of AI tools}
+Claude (Anthropic) was used to set up the LaTeX template, extract figures from our working documents, check reported numbers against their sources, and condense and polish team-written text into this report. OpenAI Codex checked the tables against saved notebook outputs and the paper, corrected the draft, and rebuilt the PDF. The analysis and conclusions come from the team's own documents. \todo{Each member: add your own AI use.}

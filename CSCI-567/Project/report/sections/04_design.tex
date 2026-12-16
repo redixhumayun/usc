@@ -1,0 +1,52 @@
+% ===========================================================================
+% Section 4: Experimental design   (~0.75 page, rubric 20%)
+% ===========================================================================
+\section{Experimental design}
+\label{sec:design}
+
+Both series build on the authors' implementation \citep{pagliardini2022agree}. Appendix~\ref{app:hparams} lists our training settings.
+
+\paragraph{Series 1: new test sets, unchanged models.}
+% Source: outline, Experiment Series 1.
+Each trained model is evaluated on both the randomized-shortcut test distribution and an additional distribution, $D_2$.
+\emph{C-MNIST:} each test image (digits 0--4, random color) receives exactly one randomly chosen transformation: rotation ($\pm45^\circ$), scaling (75--125\%), horizontal shear ($\pm30^\circ$), vertical shear ($\pm20^\circ$), translation (up to 30\%), or perspective distortion. Colors and labels are unchanged.
+\emph{M/C-D and M/F-D:} we build balanced car/truck and coat/dress test sets with a blank upper half and a held-out image from the corresponding classes below.
+Samples are in Appendix~\ref{app:figs}.
+The goal is to test whether, although a few OOD examples may push \dbat{} to learn a new feature space, the features it learns are relevant for prediction rather than other simple or non-causal features.
+
+\paragraph{Series 2: a controlled decoy shortcut.}
+% Source: Aditeya's notes, sections 3-5.
+We use MNIST digits 0--4 (5 classes, chance 20\%). Every training image carries three clues that all match the label: \emph{color} (the paper's palette; the easy shortcut), a \emph{mark} (a $5\times5$ black-and-white pattern stamped in all four corners, one per class, Figure~\ref{fig:marks}; our decoy), and \emph{shape} (the digit itself; the only meaningful clue).
+We vary the unlabelled auxiliary data $\dood$, which decides which clues \dbat{} can escape:
+\textbf{Control (coupled):} digits 5--9, the mark always matches the color;
+\textbf{Main (decoupled):} digits 5--9, color and mark random and independent (the paper's ``different distribution'' setup plus our decoy);
+\textbf{Target, mark matches:} unlabelled test-distribution images (digits 0--4, random color, mark matching the hidden label);
+\textbf{Target, both scrambled:} digits 0--4 with random color and random mark.
+In the target settings the 0--4 test images are split in half: one half is $\dood$, the other half the test set.
+Three models are trained in sequence ($h_1$ with Adam; $h_2$, $h_3$ with SGD and $\alpha=2$), each disagreeing with the ones before it. Two reference models: a \emph{shape-only} model (color and mark both random; upper bound) and a \emph{probe} (color removed, leaving mark and shape; checks that the decoy is a fair test).
+\textbf{Metrics:} \emph{rndC} (color random, mark matches; the paper's test, passed by shape or mark), \emph{rndM} (color matches, mark random), and \emph{rndCM} (both random; only shape works).
+Series~2 uses five seeds.
+
+
+\paragraph{Prediction table.} We assembled Table~\ref{tab:predictions} after the runs. Its columns summarize the team's expectations under each interpretation. The paper's theorem gives no accuracy threshold for these shifts.
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Predictions of the paper's explanation and of our alternative hypothesis (\S\ref{sec:alternative}).}
+  \label{tab:predictions}
+  \begin{tabular}{p{0.30\linewidth}p{0.29\linewidth}p{0.29\linewidth}}
+    \toprule
+    Experiment & If the intended feature transfers & Alternative predicts \\
+    \midrule
+    S1: C-MNIST, $D_2$ & Accuracy holds if the learned shape feature tolerates the transform & Accuracy may drop \\
+    S1: M/C-D, M/F-D, $D_2$ & Accuracy holds; the label is still in the bottom half & Accuracy drops \\
+    S2: control (coupled)   & High rndCM & High rndCM: using the mark means agreeing with $h_1$, so \dbat{} punishes it \\
+    S2: main (decoupled)    & rndCM close to the control & rndC stays high, rndCM falls below the control: the mark can support disagreement \\
+    S2: target settings     & rndCM at least as high as the control & rndCM below the control when the mark is not tied to $h_1$'s clue \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{What changed relative to the paper, and why.}
+Series 1 changes the evaluation inputs for fixed models. In Series 2, we add the mark to every training image, vary $\dood$ as above, train a third model $h_3$, add two reference models, and report rndM and rndCM alongside the paper's rndC. The decoy strength (4 marks) was chosen from the probe only, never from \dbat{}'s results.

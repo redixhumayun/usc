@@ -1,0 +1,21 @@
+% ===========================================================================
+% Section 1: The paper and its central claim   (~0.5 page, rubric 20%)
+% Sources: team topic submission (Oct 9); outline Introduction bullets;
+% paper Sections 3-4.
+% ===========================================================================
+\section{The paper and its central claim}
+\label{sec:claim}
+
+\paragraph{Paper and course topic.}
+We study \emph{Agree to Disagree: Diversity through Disagreement for Better Transferability} \citep{pagliardini2022agree}.
+It connects to the course's treatment of ensemble learning, neural-network inductive bias, and generalization under distribution shift.
+
+\subsection*{Central claim}
+\noindent\textbf{What.} The authors argue that classifiers that rely on different features can generalize better when the data distribution changes. On the three synthetic tasks in paper Table~1, \dbat{}'s second classifier outperforms ordinary training when the training shortcut is randomized at test time.
+
+\noindent\textbf{Why.} A classifier tends to learn the simplest feature that predicts its training labels. If that feature is a shortcut, another feature, such as digit shape, may remain predictive when the shortcut fails. Combining classifiers that use different features can therefore improve transfer (paper Fig.~2).
+
+\noindent\textbf{How.} \dbat{} first trains $h_1$ by empirical risk minimization (ERM). It then trains $h_2$ on the same labels while penalizing agreement with $h_1$ on unlabeled auxiliary examples. When predictive features occur in new combinations on those examples, the penalty encourages $h_2$ to use a different feature (paper Thm.~3.1).
+
+\paragraph{Scope.}
+We examine the three synthetic shortcut tasks in Table~1 of the paper. Series~1 uses auxiliary data drawn from a different distribution than the test data. Series~2 also considers access to unlabeled target-distribution examples, with separate images reserved for evaluation.

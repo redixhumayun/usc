@@ -1,0 +1,13 @@
+% ===========================================================================
+% Section 3: Alternative hypothesis   (~0.5 page, rubric 15%)
+% Sources: Shizza (team chat, Dec 5, verbatim); Aditeya's notes S2, S5.
+% ===========================================================================
+\section{Alternative hypothesis}
+\label{sec:alternative}
+
+\dbat{} encourages a model to learn features different from those used by the original ERM model, but disagreement alone does not guarantee that the alternative features will be semantically meaningful, causal, or transferable to unseen distribution shifts. Which alternative features \dbat{} learns depends heavily on the auxiliary OOD data.
+Put simply, the disagreement rule pushes $h_2$ \emph{away from} $h_1$'s clue; it does not push $h_2$ \emph{toward} the right clue. If the data contains a second shortcut, $h_2$ can satisfy \dbat{} by using that one instead of the real feature.
+
+\paragraph{Why this is consistent with the paper's results.}
+On the synthetic tasks in paper Table~1, the test randomizes the planted shortcut. A second clue that still tracks the label could also yield high accuracy on this test. Our decoy experiment makes that possibility measurable.
+\todo{Team: extend or confirm.}

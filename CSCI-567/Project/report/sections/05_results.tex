@@ -1,0 +1,64 @@
+% ===========================================================================
+% Section 5: Results   (~0.75 page, rubric 15%)
+% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+\paragraph{Reproduction.}
+% Source: Aditeya's notes, section 6.
+Without marks, our \dbat{} $h_2$ reaches 89.1\% on C-MNIST (paper: 90.1\%) and $h_1$ about 24\% (paper: 27.1\%). The shape-only model reaches 99.7\% on every test set, so the digit is learnable. With 4 marks, the probe scores only about 50\% on rndCM, so normal training mostly uses the mark and the decoy is a fair test.
+
+\paragraph{Series 1.}
+Table~\ref{tab:series1} compares each model on both test distributions. D-BAT accuracy falls by 20.0 percentage points on transformed C-MNIST. With the digit removed, accuracy rises by about 4.2 points on M/C-D and 3.0 on M/F-D. ERM varies considerably across the five Fashion-only runs (SD 14.5 points).
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Series 1 accuracy (\%, mean $\pm$ SD). Published values are from paper Table~1, different-distribution setting. The last two columns evaluate the same runs. M/C-D randomized-shortcut statistics are approximate, calculated from the five rounded run logs. Chance is 20\% on C-MNIST and 50\% on the dominoes.}
+  \label{tab:series1}
+  \begin{tabular}{llccc}
+    \toprule
+    Dataset (runs) & Model & Published & Our randomized shortcut & Our $D_2$ \\
+    \midrule
+    C-MNIST (10) & ERM & $27.1 \pm 2.8$ & $28.0 \pm 1.4$ & $25.9 \pm 1.1$ \\
+                 & \dbat{} & $90.1 \pm 1.9$ & $92.0 \pm 2.5$ & $72.0 \pm 2.1$ \\
+    M/C-D (5)    & ERM & $50.0 \pm 0.0$ & $50.8 \pm 0.1$ & $50.0 \pm 0.0$ \\
+                 & \dbat{} & $58.0 \pm 0.6$ & $57.4 \pm 0.6$ & $61.6 \pm 3.0$ \\
+    M/F-D (5)    & ERM & $52.9 \pm 0.1$ & $53.3 \pm 0.4$ & $69.5 \pm 14.5$ \\
+                 & \dbat{} & $89.0 \pm 0.6$ & $89.2 \pm 0.4$ & $92.2 \pm 1.2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Series 2.}
+\dbat{} avoids the decoy only when the extra data ties it to $h_1$'s shortcut (Table~\ref{tab:series2}, Figure~\ref{fig:decoy-bar}). In the control, using the mark means agreeing with $h_1$, so it is punished and $h_2$ learns the digit (88.0\% rndCM). Otherwise the decoy leaks in: when the mark is independent of color, it is an easy way to disagree with $h_1$. With digits 5--9 as extra data, $h_2$ drops to 73.7\%, 14.3 percentage points below the control mean. With test images as extra data it is worse: 63.7\% and 48.0\%. In the most favorable setting, $h_2$ is mostly a mark-user.
+The paper's test hides this: rndC stays at 79--89\% while real digit accuracy can be 30 points lower. The leak grows with decoy strength, from about 7 points with 1 mark to about 14 with 4. In every setting, $h_2$ remains well above plain training ($h_1$: 25.7\% rndCM). These results favor the alternative hypothesis.
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Series 2 with 4 marks: test accuracy (\%). Means over five seeds, with SD where recorded. Chance is 20\%. The key column is rndCM. The full table, including 0- and 1-mark runs, is Table~\ref{tab:series2-full} in the appendix.}
+  \label{tab:series2}
+  \begin{tabular}{llccc}
+    \toprule
+    Model & Extra data \dbat{} sees & rndC (paper) & rndM & rndCM (digit only) \\
+    \midrule
+    Plain training ($h_1$) & none & 26.1 & 100.0 & 25.7 \\
+    Probe (no color)       & none & 100.0 & 48.5 & 49.5 \\
+    Shape-only model       & none & 99.7 & 99.7 & 99.7 \\
+    \midrule
+    \dbat{} $h_2$ & control: coupled       & $89.2 \pm 2.5$  & 95.0 & $\mathbf{88.0 \pm 2.5}$ \\
+    \dbat{} $h_2$ & main: independent      & $85.1 \pm 2.2$  & 77.8 & $\mathbf{73.7 \pm 2.4}$ \\
+    \dbat{} $h_2$ & target: mark matches   & $80.2 \pm 13.2$ & 68.4 & $\mathbf{63.7 \pm 7.1}$ \\
+    \dbat{} $h_2$ & target: both scrambled & $79.4 \pm 11.4$ & 37.7 & $\mathbf{48.0 \pm 3.3}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figures/decoy_results_bar.png}
+  % Caption from Aditeya's notes, Figure 3:
+  \caption{\dbat{}'s $h_2$ with 4 marks. Light bars show accuracy with random color and a label-aligned mark. Dark bars show accuracy when both cues are randomized. Error bars show SD over five seeds.}
+  \label{fig:decoy-bar}
+\end{figure}

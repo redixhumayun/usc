@@ -1,0 +1,15 @@
+% ===========================================================================
+% Section 6: Discussion and limitations   (~0.5 page)
+% ===========================================================================
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+Our results do not refute \dbat{}'s ability to discover useful alternative features. Indeed, we reproduce its substantial improvement over ERM on Colored MNIST. However, they demonstrate an important limitation: the disagreement objective guarantees that the second model differs from the first on the auxiliary data, but it does not guarantee that the newly learned features are semantically meaningful or robust to future shifts. In Series~1, D-BAT accuracy drops on transformed digits and increases on both blank-top domino tests. Our controlled decoy experiments show that \dbat{} may adopt a second shortcut when that shortcut enables disagreement. Thus, \dbat{}'s success depends strongly on whether its auxiliary data exposes the relevant spurious features.
+
+\paragraph{Limitations.}
+The decoy is artificial, as are the paper's test sets, so our claim is narrow: \dbat{} only reliably escapes shortcuts that its extra data exposes. We do not know why the target settings are worse than digits 5--9; we observe this but cannot explain it. Some runs have high variance ($\pm$11--13 on rndC in the target settings), and the target runs use a half-size test set. Series~1 measures accuracy under each shift. Its transformed-digit score pools six transformations, and the domino tests use balanced bottom-image sets. In our C-MNIST experiments the optimizers also differ between $h_1$ and $h_2$.
+
+\paragraph{With more time or compute.}
+An $\alpha = 0$ run with $h_2$'s recipe would isolate \dbat{}'s own gain over plain training. \todo{Team: anything else.}
+
+\todo{Team: add your reflection on reading papers.}
