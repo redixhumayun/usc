@@ -18,7 +18,7 @@ We reproduce \dbat{}'s substantial improvement over ERM on C-MNIST (\S\ref{sec:r
 \begin{enumerate}
   \item \textbf{Only one shortcut is randomized.} A model can pass the test by using the intended feature or any other feature that still tracks the label. High accuracy alone cannot identify which feature $h_2$ learned.
 
-  \item \textbf{Access to the target distribution varies.} In the same-distribution column of paper Table~1, training uses unlabeled examples from the target population. Appendix~D.1 specifies that the auxiliary and evaluation images are distinct. The different-distribution column measures transfer without access to the target population.
+  \item \textbf{Access to the target distribution.} We focus primarily on settings where $\dood \ne \dtest$. In the first results column of the paper's Table~1, D-BAT receives unlabeled samples from the test distribution during training. That column therefore measures adaptation with target-distribution exposure. The other column evaluates generalization to a previously unseen distribution.
 
   \item \textbf{Optimizer choice complicates our comparison.} Our C-MNIST and decoy experiments use Adam for $h_1$ and SGD for $h_2$. Paper Appendix~D.1 describes AdamW for the synthetic experiments. Running $h_2$ with the same optimizer and $\alpha=0$ would isolate the contribution of disagreement in our setup.
 \end{enumerate}
